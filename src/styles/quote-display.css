@@ -1,0 +1,57 @@
+.quote-display {
+  position: relative;
+  display: flex;
+  min-height: 180px;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 2rem 0 2rem 2rem;
+}
+
+.quote-border-accent {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 4px;
+  background: var(--rr-color-primary);
+}
+
+.quote-content {
+  max-width: 420px;
+}
+
+.quote-text {
+  margin: 0 0 1rem 0;
+  color: var(--rr-color-secondary);
+  font-family: var(--rr-font-serif);
+  font-size: 1.15rem;
+  line-height: 1.65;
+  font-style: italic;
+}
+
+.quote-source {
+  color: var(--rr-color-muted);
+  font-family: var(--rr-font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 767px) {
+  .quote-display {
+    min-height: auto;
+    margin-top: 2rem;
+    border-top: 1px solid var(--rr-color-border);
+    padding: 2rem 0 0 0;
+  }
+
+  .quote-border-accent {
+    top: 0;
+    right: 0;
+    bottom: auto;
+    left: 0;
+    width: auto;
+    height: 4px;
+  }
+}

@@ -18,6 +18,11 @@ _bmad-output/
 
 # resource-database
 docs/
+!docs/
+docs/*
+!docs/gumroad/
+docs/gumroad/*
+!docs/gumroad/launch-kit.md
 project-documents-ugc
 inspiration-ideas-and-drafts-and-other-things-to-extrapolate-and-learn-from
 
@@ -57,7 +62,6 @@ Thumbs.db
 # Scripts and utilities used during development (optional)
 fix-*.js
 contrast.js
-/scripts/
 !public/scripts/
 
 # Test coverage
@@ -79,7 +83,6 @@ accessibility-*.txt
 localhost_2026-04-27_02-00-19.report.html
 filelist.txt
 maintenance.html
-test/
 brandbuild/
 
 # Development tools outputs

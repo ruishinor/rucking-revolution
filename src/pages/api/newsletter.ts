@@ -1,8 +1,10 @@
 import type { APIRoute } from 'astro';
+import sanitizeHtml from 'sanitize-html';
 import {
   checkRateLimit,
   createRequestId,
   emailPattern,
+  getRequesterIp,
   getRequesterKey,
   isSameOriginRequest,
   jsonResponse,
@@ -17,6 +19,15 @@ export const prerender = false;
 const MAX_BODY_SIZE = 1024;
 const MAX_EMAIL_LENGTH = 254;
 const MAX_NAME_LENGTH = 100;
+
+function sanitizePlainText(value: string): string {
+  return sanitizeHtml(value, {
+    allowedTags: [],
+    allowedAttributes: {},
+  })
+    .replace(/[\x00-\x1F\x7F-\x9F]/g, '')
+    .trim();
+}
 
 async function verifyTurnstileToken(token: string, ip?: string): Promise<boolean> {
   const secretKey = process.env.NEWSLETTER_TURNSTILE_SECRET_KEY;
@@ -55,7 +66,7 @@ async function verifyTurnstileToken(token: string, ip?: string): Promise<boolean
   }
   
   // Validate token was issued for our exact hostname
-  const expectedHostname = process.env.SITE_DOMAIN || 'ruckingrevolution.com';
+  const expectedHostname = process.env.SITE_DOMAIN || 'ruckingrevolution.org';
   if (verification.hostname !== expectedHostname) {
     return false;
   }
@@ -70,17 +81,11 @@ export const POST: APIRoute = async ({ request }) => {
   const requestId = createRequestId();
 
   if (!isSameOriginRequest(request)) {
-    // Allow requests without referer/origin for direct form submissions (SSR)
-    // Only log and block if there's an origin that doesn't match
-    const origin = request.headers.get('origin');
-    const referer = request.headers.get('referer');
-    if (origin || referer) {
-      logApiEvent('/api/newsletter', 'warn', 'Cross-origin request blocked', undefined, requestId);
-      return jsonResponse(403, {
-        success: false,
-        error: 'Cross-origin requests are not allowed.',
-      });
-    }
+    logApiEvent('/api/newsletter', 'warn', 'Cross-origin request blocked', undefined, requestId);
+    return jsonResponse(403, {
+      success: false,
+      error: 'Cross-origin requests are not allowed.',
+    });
   }
 
   const requesterKey = getRequesterKey(request);
@@ -141,7 +146,8 @@ export const POST: APIRoute = async ({ request }) => {
   const turnstileEnabled = !!process.env.NEWSLETTER_TURNSTILE_SITE_KEY && !!process.env.NEWSLETTER_TURNSTILE_SECRET_KEY;
   if (turnstileEnabled) {
     try {
-      const ip = requesterKey !== 'unknown' ? requesterKey : undefined;
+      const requesterIp = getRequesterIp(request);
+      const ip = requesterIp !== 'unknown' ? requesterIp : undefined;
       const verified = await verifyTurnstileToken(turnstileToken, ip);
       if (!verified) {
         logApiEvent('/api/newsletter', 'warn', 'Turnstile verification failed', undefined, requestId);
@@ -168,11 +174,7 @@ export const POST: APIRoute = async ({ request }) => {
   if (name.length > MAX_NAME_LENGTH) {
     return jsonResponse(400, { success: false, error: 'Name is too long.' });
   }
-  // Sanitize name - remove all HTML tags and strip control characters
-  const sanitizedName = name
-    .replace(/<[^>]*>/g, '')
-    .replace(/[\x00-\x1F\x7F-\x9F]/g, '')
-    .trim();
+  const sanitizedName = sanitizePlainText(name);
 
   const interests = payload.interests;
   if (interests !== undefined) {
@@ -235,7 +237,7 @@ export const POST: APIRoute = async ({ request }) => {
     });
   }
 
-  logApiEvent('/api/newsletter', 'info', 'Subscription successful', { email }, requestId);
+  logApiEvent('/api/newsletter', 'info', 'Subscription successful', { requesterKey }, requestId);
   return jsonResponse(200, {
     success: true,
     message: 'Thank you for subscribing!',

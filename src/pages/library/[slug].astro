@@ -4,18 +4,11 @@ import { products } from '@/data/products';
 import { site } from '@/data/site';
 import ShareButtons from '@/components/ShareButtons.astro';
 
-// Toggle to control visibility of the lead book
-const SHOW_FEATURED_BOOK = import.meta.env.PUBLIC_SHOW_FEATURED_BOOK === 'true';
-
 const { slug } = Astro.params;
 
-// Find product by id (using slug as id) - only published products and respect featured-book toggle
+// Find product by id (using slug as id) - only published products
 const publishedProducts = products.filter(
-  (p) =>
-    p.published !== false &&
-    p.id !== 'coming-soon' &&
-    (p.id !== 'ruck-your-way-out' || SHOW_FEATURED_BOOK) &&
-    (p.id !== 'your-first-ruck' || SHOW_FEATURED_BOOK),
+  (p) => p.published !== false && p.id !== 'coming-soon',
 );
 const product = publishedProducts.find(p => p.id === slug);
 
@@ -27,13 +20,8 @@ if (!product) {
 export async function getStaticPaths() {
   // Import products inside getStaticPaths to ensure correct context
   const { products } = await import('@/data/products');
-  const SHOW_FEATURED_BOOK = import.meta.env.PUBLIC_SHOW_FEATURED_BOOK === 'true';
   const published = products.filter(
-    (p) =>
-      p.published !== false &&
-      p.id !== 'coming-soon' &&
-      (p.id !== 'ruck-your-way-out' || SHOW_FEATURED_BOOK) &&
-      (p.id !== 'your-first-ruck' || SHOW_FEATURED_BOOK),
+    (p) => p.published !== false && p.id !== 'coming-soon',
   );
   return published.map(product => ({
     params: { slug: product.id },
@@ -52,6 +40,9 @@ const categoryLabels: Record<string, string> = {
 
 // Check if images exist
 const hasImages = product.previewImages && product.previewImages.length > 0;
+const displayPrice = product.priceUSD ?? product.priceEUR;
+const displayCurrency = product.priceUSD ? 'USD' : 'EUR';
+const displaySymbol = product.priceUSD ? '$' : 'EUR ';
 
 // Structured data for product page
 const productStructuredData = {
@@ -67,10 +58,10 @@ const productStructuredData = {
   },
   "offers": {
     "@type": "Offer",
-    "price": product.priceEUR,
-    "priceCurrency": "EUR",
+    "price": displayPrice,
+    "priceCurrency": displayCurrency,
     "availability": "https://schema.org/InStock",
-    "url": `${site.baseUrl}/library/${product.id}`
+    "url": product.purchaseLink
   },
   ...(product.whatYouLearn && product.whatYouLearn.length > 0 ? {
     "review": {
@@ -188,16 +179,16 @@ const productStructuredData = {
           <div class="flex flex-col sm:flex-row justify-between items-center gap-4 mb-4">
             <div>
               <span class="text-sm text-gray-500">Price</span>
-              <div class="text-3xl font-bold text-gray-900">€{product.priceEUR.toFixed(2)}</div>
+              <div class="text-3xl font-bold text-gray-900">{displaySymbol}{displayPrice.toFixed(2)}</div>
             </div>
             <a 
               href={product.purchaseLink} 
               target="_blank"
               rel="noopener noreferrer"
               class="bg-primary text-white px-8 py-4 rounded-lg hover:bg-primary-dark transition-colors duration-200 font-medium text-lg w-full sm:w-auto text-center"
-              aria-label={`Buy ${product.title} for €${product.priceEUR.toFixed(2)}`}
+              aria-label={`Buy ${product.title} for ${displayPrice.toFixed(2)} ${displayCurrency}`}
             >
-              Buy Now
+              Start Your 12-Week Ruck
             </a>
           </div>
           <div class="flex items-center justify-center gap-4 text-sm text-gray-500">
@@ -224,7 +215,7 @@ const productStructuredData = {
       <h2 class="text-2xl font-bold mb-6 text-gray-900">More in {categoryLabels[product.category] || 'Products'}</h2>
       <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {products
-          .filter(p => p.category === product.category && p.id !== product.id)
+          .filter(p => p.published !== false && p.id !== 'coming-soon' && p.category === product.category && p.id !== product.id)
           .slice(0, 4)
           .map((relatedProduct) => (
             <a href={`/library/${relatedProduct.id}`} class="block group" aria-label={`View ${relatedProduct.title}`}>

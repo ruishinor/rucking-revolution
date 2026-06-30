@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+
 export interface RateLimitResult {
   allowed: boolean;
   remaining: number;
@@ -70,10 +72,18 @@ function isValidIp(ip: string): boolean {
   return false;
 }
 
+export function getRequesterIp(request: Request): string {
+  return extractIpFromRequest(request);
+}
+
 export function getRequesterKey(request: Request): string {
   const ip = extractIpFromRequest(request);
   const ua = (request.headers.get('user-agent') || '').substring(0, 128);
-  return `${ip}:${ua}`;
+  const digest = createHash('sha256')
+    .update(`${ip}\n${ua}`)
+    .digest('hex')
+    .slice(0, 32);
+  return `rk_${digest}`;
 }
 
 export function isSameOriginRequest(request: Request): boolean {
@@ -129,6 +139,42 @@ export async function readWithSizeLimit(request: Request, maxBytes: number): Pro
     result += decoder.decode(value, { stream: true });
   }
   return result;
+}
+
+export async function readBytesWithSizeLimit(request: Request, maxBytes: number): Promise<Uint8Array> {
+  const reader = request.body?.getReader();
+  if (!reader) return new Uint8Array();
+
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    totalBytes += value.length;
+    if (totalBytes > maxBytes) {
+      throw new Error(`Request body exceeds maximum size of ${maxBytes} bytes`);
+    }
+    chunks.push(value);
+  }
+
+  const body = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    body.set(chunk, offset);
+    offset += chunk.length;
+  }
+  return body;
+}
+
+export function hasAcceptableContentLength(request: Request, maxBytes: number): boolean {
+  const contentLength = request.headers.get('content-length');
+  if (!contentLength) {
+    return true;
+  }
+
+  const parsed = Number(contentLength);
+  return Number.isInteger(parsed) && parsed >= 0 && parsed <= maxBytes;
 }
 
 export async function checkRateLimit(
@@ -239,13 +285,27 @@ export function validateWebhookUrl(url: string): boolean {
       return false;
     }
     const hostname = parsed.hostname.toLowerCase();
-    // Block common private address spaces: localhost, 127.0.0.1, 10.*, 192.168.*, and 172.16.0.0/12
-    if (hostname === 'localhost' || hostname === '127.0.0.1' || hostname.startsWith('192.168.') || hostname.startsWith('10.')) {
+    const normalized = hostname.replace(/^\[|\]$/g, '');
+    const isIpv6Literal = normalized.includes(':');
+
+    if (
+      normalized === 'localhost' ||
+      normalized === '0.0.0.0' ||
+      normalized.startsWith('127.') ||
+      normalized.startsWith('10.') ||
+      normalized.startsWith('192.168.') ||
+      normalized.startsWith('169.254.') ||
+      normalized === '::1' ||
+      normalized === '0:0:0:0:0:0:0:1' ||
+      (isIpv6Literal && normalized.toLowerCase().startsWith('fc')) ||
+      (isIpv6Literal && normalized.toLowerCase().startsWith('fd')) ||
+      (isIpv6Literal && normalized.toLowerCase().startsWith('fe80:'))
+    ) {
       return false;
     }
 
-    if (hostname.startsWith('172.')) {
-      const parts = hostname.split('.');
+    if (normalized.startsWith('172.')) {
+      const parts = normalized.split('.');
       const second = Number(parts[1]);
       if (!Number.isNaN(second) && second >= 16 && second <= 31) {
         return false;

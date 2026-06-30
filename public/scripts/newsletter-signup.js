@@ -2,7 +2,7 @@ function initNewsletterSignup(formId, successMessageId) {
   const form = document.getElementById(formId);
   const successMessage = successMessageId ? document.getElementById(successMessageId) : null;
 
-  if (!(form instanceof HTMLFormElement)) {
+  if (!(form instanceof HTMLFormElement) || form.dataset.newsletterBound === 'true') {
     return false;
   }
 
@@ -43,6 +43,13 @@ function initNewsletterSignup(formId, successMessageId) {
       ...(name ? { name } : {}),
       ...(interests.length > 0 ? { interests } : {}),
     };
+    const turnstileInput = form.querySelector('input[name="cf-turnstile-response"], textarea[name="cf-turnstile-response"]');
+    if (
+      (turnstileInput instanceof HTMLInputElement || turnstileInput instanceof HTMLTextAreaElement) &&
+      turnstileInput.value.trim()
+    ) {
+      data['cf-turnstile-response'] = turnstileInput.value.trim();
+    }
 
     try {
       const response = await fetch('/api/newsletter', {
@@ -75,6 +82,8 @@ function initNewsletterSignup(formId, successMessageId) {
       }
     }
   });
+
+  form.dataset.newsletterBound = 'true';
 
   return true;
 }

@@ -1,4 +1,4 @@
-export interface Product {
+﻿export interface Product {
   id: string;
   sku: string;
   title: string;
@@ -24,62 +24,15 @@ export interface Product {
 }
 
 export const products: Product[] = [
-   // First Book - Ruck Your Way Out (incomplete, not published)
+   // Lead Gumroad launch product
     {
       id: 'ruck-your-way-out',
       sku: 'RR-BOOK-003',
-      title: 'Ruck Your Way Out: How Walking with Weight Lifts Loneliness, Builds Resilience, and Connects You to People Who Actually Show Up',
-      description: `## What's Inside (132 pages, 12 chapters, 4 appendices)
-
-### The Science & Practice
-• **Chapter 1-5:** Why loneliness is a physical health crisis — and how rucking addresses it
-• **Chapter 6-8:** Your first 12 weeks: week-by-week progression + how to build a ruck club
-• **Chapter 9-11:** Rucking for mental health, grief, and anxiety — going deeper
-
-### Real Stories
-• Three composite stories from the rucking community: the woman who rucked through burnout, the man who moved to a new city, the older woman returning to activity
-
-### Practical Resources
-• **Appendix A:** 12-week starter programme (Foundation → Extension → Building → Community → Consolidation → Milestone)
-• **Appendix B:** Weight management & safety guidelines
-• **Appendix C:** Directory of ruck clubs + how to start your own
-• **Appendix D:** 16 key research references (WHO, Surgeon General, Harvard, Oxford)
-
----
-
-## You'll Discover:
-
-✓ Why rucking burns 2-3x more calories than walking (without running's joint impact)
-✓ How shared physical effort creates irreversible trust (the "military bond" made civilian)
-✓ The 4kg rule: why starting lighter than you think works better
-✓ How ruck clubs create unconditional belonging — no fitness required
-✓ Why "showing up" beats "working out" for building identity
-
----
-
-## Who This Is For
-
-→ People feeling socially disconnected despite being "connected" online
-→ Anyone who's tried gyms, apps, and clubs without finding real community
-→ Those returning to fitness after 30, 50, or a health scare
-→ Mental health practitioners looking for adjunct therapies
-→ Anyone who wants to start a ruck club in their city
-
----
-
-## What You Get
-
-📖 **Full PDF ebook** (132 pages, print-optimized)
-📱 **EPUB & MOBI formats** for any device
-📋 **Printable 12-week checklist** (separate PDF)
-🗺️ **Ruck club starter kit** (outreach templates + meeting structure)
-
----
-
-*"Loneliness is not a character flaw. If anything, it is a biological alarm system which has evolved to tell you that something your species needs is missing."* — From Chapter 1`,
+      title: 'Ruck Your Way Out: A 12-Week Rucking Guide for Resilience, Fitness, and Real-World Connection',
+      description: 'A 132-page field guide for turning weighted walking into a beginner-safe fitness habit and a path back into real-world connection.',
       category: 'books',
-      priceEUR: 15.5,
-      priceUSD: 17,
+      priceEUR: 2.99,
+      priceUSD: 2.99,
       files: [
         {
           name: 'Ruck Your Way Out - PDF',
@@ -103,28 +56,28 @@ export const products: Product[] = [
       purchaseLink: 'https://ruckingrevolution.gumroad.com/l/ruck-your-way-out',
       previewImages: [
         {
-          src: '/brand-build/Rucking Revolution Design System/assets/products/rywo-c-fieldnote.svg',
+          src: '/images/products/ruck-your-way-out-fieldnote.svg',
           alt: 'Cover of Ruck Your Way Out field guide showing title and subtitle'
         },
         {
-          src: '/brand-build/Rucking Revolution Design System/assets/products/rywo-a-companions.svg',
-          alt: 'Interior spread showing community stories and ruck club blueprints'
+          src: '/images/products/ruck-your-way-out-companions.svg',
+          alt: 'Preview image for Ruck Your Way Out showing companions walking together'
         },
         {
-          src: '/brand-build/Rucking Revolution Design System/assets/products/rywo-b-weight.svg',
-          alt: 'Interior spread showing weight progression and safety guidelines'
+          src: '/images/products/ruck-your-way-out-weight.svg',
+          alt: 'Preview image for Ruck Your Way Out showing a weighted pack'
         }
       ],
       whatYouLearn: [
-        'Why rucking burns 2-3x more calories than walking (without running\'s joint impact)',
-        'How shared physical effort creates irreversible trust (the "military bond" made civilian)',
-        'The 4kg rule: why starting lighter than you think works better',
-        'How ruck clubs create unconditional belonging — no fitness required',
-        'Why "showing up" beats "working out" for building identity'
+        'How to start rucking with the backpack you already own',
+        'A conservative 12-week progression for building consistency',
+        'How walking with weight can support resilience and real-world connection',
+        'How to find or start a welcoming ruck club',
+        'Practical safety, load, and gear guidance for beginners'
       ],
-      published: false
+      published: true
     },
-   // Lead Book - Your First Ruck (published)
+   // Lead Book - Your First Ruck (not yet connected to checkout files)
    {
      id: 'your-first-ruck',
     sku: 'RR-EBOOK-001',
@@ -166,7 +119,7 @@ export const products: Product[] = [
       'Proper form and load progression for beginners',
       'Gear essentials without overspending'
     ],
-    published: true
+    published: false
   },
   // Existing products (published: false)
   {
@@ -706,7 +659,7 @@ export const products: Product[] = [
     category: 'guides',
     priceEUR: 0,
     files: [],
-    purchaseLink: '#',
+    purchaseLink: '/newsletter',
     previewImages: [
       {
         src: '/images/products/coming-soon.svg',
@@ -714,6 +667,6 @@ export const products: Product[] = [
       }
     ],
     whatYouLearn: [],
-    published: true
+    published: false
   }
 ];

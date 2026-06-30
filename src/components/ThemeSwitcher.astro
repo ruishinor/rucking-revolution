@@ -1,0 +1,26 @@
+---
+interface Props {
+  class?: string;
+  label?: string;
+}
+
+const { class: className = '', label = 'Color theme' } = Astro.props;
+const options = [
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+  { value: 'classic', label: 'Classic' },
+];
+---
+
+<div class={`theme-switcher ${className}`.trim()} role="group" aria-label={label}>
+  {options.map((option) => (
+    <button
+      type="button"
+      class="theme-switcher__option"
+      data-theme-option={option.value}
+      aria-pressed="false"
+    >
+      {option.label}
+    </button>
+  ))}
+</div>

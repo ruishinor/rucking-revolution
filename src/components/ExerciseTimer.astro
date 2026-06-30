@@ -1,4 +1,6 @@
 ---
+import exerciseTimerInitUrl from '@/scripts/exercise-timer-init.ts?url';
+
 interface Props {
   exerciseName?: string;
   workDuration?: number; // in seconds
@@ -53,7 +55,7 @@ const timerId =
   <div class="flex gap-3 justify-center mb-6" id={`timer-controls-${timerId}`}>
     <button 
       type="button" 
-      class="btn-military btn-military-primary timer-start"
+      class="btn btn-primary timer-start"
       data-action="start"
       aria-label="Start timer"
     >
@@ -61,7 +63,7 @@ const timerId =
     </button>
     <button 
       type="button" 
-      class="btn-military btn-military-secondary timer-pause"
+      class="btn btn-secondary timer-pause"
       data-action="pause"
       aria-label="Pause timer"
       disabled
@@ -70,7 +72,7 @@ const timerId =
     </button>
     <button 
       type="button" 
-      class="btn-military btn-military-secondary timer-stop"
+      class="btn btn-secondary timer-stop"
       data-action="stop"
       aria-label="Stop timer"
       disabled
@@ -79,7 +81,7 @@ const timerId =
     </button>
     <button 
       type="button" 
-      class="btn-military btn-military-utility timer-reset"
+      class="btn btn-utility timer-reset"
       data-action="reset"
       aria-label="Reset timer"
     >
@@ -105,8 +107,4 @@ const timerId =
   </div>
 </div>
 
-<script>
-  import { attachExerciseTimerLifecycle } from '@/scripts/exercise-timer';
-
-  attachExerciseTimerLifecycle();
-</script>
+<script is:inline type="module" src={exerciseTimerInitUrl}></script>

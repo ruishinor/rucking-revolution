@@ -1,3 +1,15 @@
+@import "@fontsource/archivo/600.css";
+@import "@fontsource/archivo/700.css";
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-sans/700.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource/ibm-plex-mono/700.css";
+@import "@fontsource/source-serif-4/400.css";
+@import "@fontsource/source-serif-4/600.css";
+@import "@fontsource/source-serif-4/700.css";
 @import "./tokens.css";
 @import "tailwindcss";
 
@@ -13,8 +25,10 @@
   --color-muted: var(--rr-color-muted);
   --color-muted-foreground: var(--rr-color-muted-foreground);
   --color-muted-50: var(--rr-color-muted-50);
+  --color-muted-100: var(--rr-color-muted-50);
   --color-muted-200: var(--rr-color-muted-200);
   --color-muted-300: var(--rr-color-muted-300);
+  --color-border: var(--rr-color-border);
   --color-forest: var(--rr-color-forest);
   --color-steel: var(--rr-color-steel);
 
@@ -25,20 +39,18 @@
 
   --radius-border: var(--rr-radius-border);
   --radius-panel: var(--rr-radius-panel);
+  --radius-pill: var(--rr-radius-pill);
 }
 
 @layer base {
   html {
     background-color: var(--rr-color-background);
-    scroll-behavior: smooth;
   }
 
   body {
     margin: 0;
     min-height: 100vh;
-    background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0)),
-      var(--rr-color-background);
+    background: var(--rr-color-background);
     color: var(--rr-color-foreground);
     font-family: var(--rr-font-body);
     line-height: var(--rr-leading-body);
@@ -51,6 +63,7 @@
 
   img {
     display: block;
+    max-width: 100%;
   }
 
   a {
@@ -102,13 +115,24 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--rr-color-accent);
+    outline: 3px solid var(--rr-color-accent);
     outline-offset: 2px;
   }
 
   ::selection {
     background-color: rgba(138, 30, 30, 0.3);
     color: var(--rr-color-black);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
@@ -119,7 +143,85 @@
     left: 0.75rem;
   }
 
-  /* Primary button - Firmer shape, less pill */
+  .theme-switcher {
+    display: inline-grid;
+    grid-template-columns: repeat(3, minmax(4.6rem, 1fr));
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border: 1px solid var(--rr-color-control-border);
+    border-radius: calc(var(--rr-radius-border) + 0.125rem);
+    background: var(--rr-color-control-bg);
+    backdrop-filter: blur(10px);
+  }
+
+  .theme-switcher__option {
+    min-height: 44px;
+    min-width: 44px;
+    border: 1px solid transparent;
+    border-radius: calc(var(--rr-radius-border) - 0.125rem);
+    background: transparent;
+    color: var(--rr-color-control-foreground);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    cursor: pointer;
+    transition:
+      background-color 0.18s ease,
+      color 0.18s ease,
+      border-color 0.18s ease;
+  }
+
+  .theme-switcher__option[aria-pressed="true"] {
+    border-color: var(--rr-color-control-active-border);
+    background: var(--rr-color-control-active-bg);
+    color: var(--rr-color-control-active-foreground);
+  }
+
+  .theme-switcher__option:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  html[data-theme="light"] .theme-switcher__option:hover {
+    background: rgba(31, 42, 47, 0.07);
+  }
+
+  .rr-header-surface {
+    border-bottom: 1px solid var(--rr-color-header-border);
+    background: var(--rr-color-header-bg);
+    color: var(--rr-color-header-foreground);
+  }
+
+  .rr-header-link {
+    color: var(--rr-color-header-muted);
+  }
+
+  .rr-header-link[aria-current="page"] {
+    color: var(--rr-color-header-foreground);
+  }
+
+  .rr-heading-band {
+    display: inline-block;
+    border-radius: var(--rr-radius-border);
+    background: var(--rr-color-primary);
+    color: var(--rr-color-white);
+    padding: 0.5rem 0.85rem;
+    box-shadow: var(--rr-shadow-button);
+  }
+
+  .rr-section-heading {
+    color: var(--rr-color-secondary);
+  }
+
+  .rr-support-link {
+    color: var(--rr-color-primary);
+    font-weight: 600;
+  }
+
+  footer .rr-support-link,
+  #cookie-consent .rr-support-link {
+    color: var(--rr-color-dialog-foreground);
+  }
+
   .btn {
     display: inline-flex;
     align-items: center;
@@ -164,18 +266,31 @@
     background-color: rgba(138, 30, 30, 0.08);
   }
 
-  .btn-utility {
+  #cookie-consent .btn-secondary {
+    border-color: var(--rr-color-dialog-foreground);
+    color: var(--rr-color-dialog-foreground);
+  }
+
+  #cookie-consent .btn-secondary:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+  }
+
+  .btn-utility,
+  .btn-notch-utility,
+  .btn-military-utility {
     border-color: var(--rr-color-border);
     background-color: var(--rr-color-surface);
     color: var(--rr-color-foreground);
   }
 
-  .btn-utility:hover {
+  .btn-utility:hover,
+  .btn-notch-utility:hover,
+  .btn-military-utility:hover {
     border-color: var(--rr-color-muted-300);
     background-color: var(--rr-color-muted-50);
   }
 
-  /* Clipped corner button variant - Field manual aesthetic */
+  .btn-notch,
   .btn-military {
     display: inline-flex;
     align-items: center;
@@ -184,8 +299,8 @@
     border: 1px solid transparent;
     padding: 0.9rem 1.5rem;
     font-family: var(--rr-font-heading);
-    font-weight: 400;
-    letter-spacing: 0.08em;
+    font-weight: 600;
+    letter-spacing: 0.06em;
     text-decoration: none;
     clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
     transition:
@@ -195,32 +310,37 @@
       transform 0.2s ease;
   }
 
+  .btn-notch:hover,
   .btn-military:hover {
     transform: translateY(-2px);
   }
 
+  .btn-notch-primary,
   .btn-military-primary {
     background-color: var(--rr-color-primary);
     color: var(--rr-color-white);
   }
 
+  .btn-notch-primary:hover,
   .btn-military-primary:hover {
     background-color: var(--rr-color-primary-dark);
   }
 
+  .btn-notch-secondary,
   .btn-military-secondary {
     background-color: transparent;
-    border-color: var(--rr-color-foreground);
+    border-color: currentColor;
     color: var(--rr-color-foreground);
   }
 
+  .btn-notch-secondary:hover,
   .btn-military-secondary:hover {
     background-color: var(--rr-color-foreground);
-    color: var(--rr-color-white);
+    color: var(--rr-color-surface);
   }
 
   .btn-sm {
-    padding: 0.7rem 1rem;
+    padding: 0.72rem 1rem;
     font-size: 0.875rem;
   }
 
@@ -234,7 +354,6 @@
     font-size: 1.05rem;
   }
 
-  /* Field stamp - For labels and badges */
   .stamp {
     display: inline-block;
     font-family: var(--rr-font-mono);
@@ -261,7 +380,6 @@
     border-color: var(--rr-color-muted);
   }
 
-  /* Section marker */
   .section-marker {
     font-family: var(--rr-font-mono);
     font-size: 0.875rem;
@@ -269,7 +387,6 @@
     letter-spacing: 0.1em;
   }
 
-  /* Mono label above headings */
   .label-mono {
     font-family: var(--rr-font-mono);
     font-size: 0.7rem;
@@ -278,7 +395,6 @@
     color: var(--rr-color-muted);
   }
 
-  /* Card with border, no shadow */
   .card-border {
     background-color: var(--rr-color-surface);
     border: 1px solid var(--rr-color-border);
@@ -289,7 +405,6 @@
     border-color: var(--rr-color-primary);
   }
 
-  /* Soft panel - Lighter card with subtle background */
   .soft-panel {
     background-color: var(--rr-color-surface);
     border: 1px solid var(--rr-color-border);
@@ -297,30 +412,35 @@
     box-shadow: var(--rr-shadow-card);
   }
 
-  /* Eyebrow - Small uppercase label above headings */
   .eyebrow {
     font-family: var(--rr-font-mono);
     font-size: 0.75rem;
     font-weight: 700;
-    letter-spacing: 0.2em;
+    letter-spacing: 0.18em;
     text-transform: uppercase;
     color: var(--rr-color-primary);
   }
 
-  /* Card with clipped corners */
+  #cookie-consent .eyebrow {
+    color: var(--rr-color-dialog-foreground);
+  }
+
+  .card-notch,
   .card-military {
     background-color: var(--rr-color-surface);
     border: 1px solid var(--rr-color-border);
     clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
-    transition: all 0.2s ease;
+    transition:
+      border-color 0.2s ease,
+      transform 0.2s ease;
   }
 
+  .card-notch:hover,
   .card-military:hover {
     border-color: var(--rr-color-primary);
     transform: translateY(-2px);
   }
 
-  /* Resource cards - Field kit modules */
   .resource-card {
     display: block;
     padding: 1.5rem;
@@ -351,7 +471,7 @@
   .resource-card-title {
     font-family: var(--rr-font-heading);
     font-size: 1.25rem;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.04em;
     margin: 0 0 0.5rem 0;
     color: var(--rr-color-white);
   }
@@ -363,7 +483,6 @@
     color: rgba(255, 255, 255, 0.95);
   }
 
-  /* Prose styles */
   .prose {
     color: var(--rr-color-foreground);
     max-width: 72ch;
@@ -423,7 +542,6 @@
     text-align: center;
   }
 
-  /* Editorial prose - Uses Source Serif 4 */
   .prose-editorial {
     font-family: var(--rr-font-serif);
   }
@@ -440,7 +558,6 @@
     will-change: transform;
   }
 
-  /* Get in Touch pill - match btn-military-secondary hover behavior with lighter forest green */
   .btn-get-in-touch:hover {
     background-color: var(--rr-color-forest);
     color: var(--rr-color-white);

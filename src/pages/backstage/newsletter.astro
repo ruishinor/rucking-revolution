@@ -1,0 +1,202 @@
+---
+export const prerender = false;
+
+import Layout from '@/components/Layout.astro';
+import Container from '@/components/Container.astro';
+import { timingSafeEqual } from 'node:crypto';
+import { articles } from '@/data/articles';
+import { aarEntries } from '@/data/aar';
+import { events } from '@/data/events';
+import { fieldNotes } from '@/data/fieldnotes';
+import { newsletterSectionDefaults } from '@/data/newsletter';
+import { products } from '@/data/products';
+import { workouts } from '@/data/workouts';
+import {
+  buildNewsletterCandidates,
+  createDefaultNewsletterDraft,
+  renderNewsletterHtml,
+  renderNewsletterMarkdown,
+  renderNewsletterPlainText,
+} from '@/lib/newsletterAssembler';
+
+const backstageEnabled =
+  !import.meta.env.PROD || process.env.BACKSTAGE_ENABLED === 'true';
+
+if (!backstageEnabled) {
+  return new Response(null, {
+    status: 404,
+    statusText: 'Not found'
+  });
+}
+
+const adminSecret = process.env.BACKSTAGE_SECRET;
+const headerAuth = (Astro.request?.headers?.get('authorization') || Astro.request?.headers?.get('x-vercel-protection-key') || '')?.toString();
+const providedSecret = headerAuth.replace(/^Bearer\s+/i, '');
+
+function secretsMatch(expected: string, provided: string): boolean {
+  const expectedBuf = Buffer.from(expected);
+  const providedBuf = Buffer.from(provided);
+  const maxLen = Math.max(expectedBuf.length, providedBuf.length);
+  const normalizedExpected = Buffer.alloc(maxLen);
+  const normalizedProvided = Buffer.alloc(maxLen);
+  expectedBuf.copy(normalizedExpected);
+  providedBuf.copy(normalizedProvided);
+  const match = timingSafeEqual(normalizedExpected, normalizedProvided);
+  return match && expectedBuf.length === providedBuf.length;
+}
+
+if (adminSecret) {
+  if (!providedSecret || !secretsMatch(adminSecret, providedSecret)) {
+    return new Response(null, {
+      status: 403,
+      statusText: 'Forbidden'
+    });
+  }
+} else if (import.meta.env.PROD) {
+  return new Response(null, {
+    status: 503,
+    statusText: 'Service unavailable'
+  });
+}
+
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+Astro.response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+Astro.response.headers.set('Pragma', 'no-cache');
+Astro.response.headers.set('Expires', '0');
+
+const candidates = buildNewsletterCandidates({
+  articles,
+  workouts,
+  products,
+  aarEntries,
+  events,
+  fieldNotes,
+});
+const initialDraft = createDefaultNewsletterDraft(candidates);
+const initialExports = {
+  markdown: renderNewsletterMarkdown(initialDraft, candidates),
+  plain: renderNewsletterPlainText(initialDraft, candidates),
+  html: renderNewsletterHtml(initialDraft, candidates),
+};
+---
+
+<Layout
+  title="Newsletter Assembler - Rucking Revolution"
+  description="Protected weekly newsletter assembly workspace"
+  currentPage="/backstage"
+  noindex={true}
+  nofollow={true}
+>
+  <Container>
+    <div class="mx-auto max-w-7xl py-12">
+      <header class="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div>
+          <a href="/backstage" class="text-sm font-semibold text-primary hover:underline">Back to dashboard</a>
+          <h1 class="mt-3 text-4xl font-bold">Newsletter Assembler</h1>
+          <p class="mt-2 max-w-3xl text-muted-foreground">
+            Build a weekly issue from existing Rucking Revolution content, then copy the output into Beehiiv.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class="btn btn-utility btn-sm" data-copy-target="markdown-output">Copy Markdown</button>
+          <button type="button" class="btn btn-utility btn-sm" data-copy-target="plain-output">Copy Plain Text</button>
+          <button type="button" class="btn btn-primary btn-sm" data-copy-target="html-output">Copy HTML</button>
+        </div>
+      </header>
+
+      <div class="grid gap-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
+        <section class="space-y-6">
+          <div class="card-border bg-white p-5">
+            <h2 class="mb-4 text-xl font-heading text-secondary">Issue Setup</h2>
+            <div class="grid gap-4 md:grid-cols-2">
+              <label class="block">
+                <span class="label-mono mb-1 block">Week of</span>
+                <input id="week-of" type="date" class="w-full p-3" />
+              </label>
+              <label class="block">
+                <span class="label-mono mb-1 block">Status</span>
+                <select id="issue-status" class="w-full p-3">
+                  <option value="draft">Draft</option>
+                  <option value="ready">Ready</option>
+                </select>
+              </label>
+            </div>
+            <label class="mt-4 block">
+              <span class="label-mono mb-1 block">Subject</span>
+              <input id="issue-subject" type="text" class="w-full p-3" />
+            </label>
+            <label class="mt-4 block">
+              <span class="label-mono mb-1 block">Preheader</span>
+              <input id="issue-preheader" type="text" class="w-full p-3" />
+            </label>
+            <label class="mt-4 block">
+              <span class="label-mono mb-1 block">Intro</span>
+              <textarea id="issue-intro" class="min-h-28 w-full p-3"></textarea>
+            </label>
+            <div class="mt-4 grid gap-4 md:grid-cols-2">
+              <label class="block">
+                <span class="label-mono mb-1 block">CTA label</span>
+                <input id="cta-label" type="text" class="w-full p-3" />
+              </label>
+              <label class="block">
+                <span class="label-mono mb-1 block">CTA href</span>
+                <input id="cta-href" type="text" class="w-full p-3" />
+              </label>
+            </div>
+          </div>
+
+          <div class="card-border bg-white p-5">
+            <div class="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+              <h2 class="text-xl font-heading text-secondary">Content Pool</h2>
+              <select id="source-filter" class="p-2 text-sm md:w-48">
+                <option value="all">All sources</option>
+                <option value="article">Articles</option>
+                <option value="workout">Workouts</option>
+                <option value="product">Products</option>
+                <option value="aar">AARs</option>
+                <option value="event">Events</option>
+                <option value="fieldNote">Field notes</option>
+              </select>
+            </div>
+            <div id="candidate-list" class="max-h-[44rem] space-y-3 overflow-y-auto pr-1"></div>
+          </div>
+        </section>
+
+        <section class="space-y-6">
+          <div class="card-border bg-white p-5">
+            <h2 class="mb-4 text-xl font-heading text-secondary">Selected Sections</h2>
+            <div id="section-list" class="space-y-4"></div>
+          </div>
+
+          <div class="card-border bg-white p-5">
+            <h2 class="mb-4 text-xl font-heading text-secondary">Live Preview</h2>
+            <div id="issue-preview" class="prose max-w-none"></div>
+          </div>
+
+          <div class="card-border bg-white p-5">
+            <h2 class="mb-4 text-xl font-heading text-secondary">Exports</h2>
+            <div class="grid gap-4">
+              <label>
+                <span class="label-mono mb-1 block">Markdown</span>
+                <textarea id="markdown-output" class="min-h-44 w-full p-3 font-mono text-sm" readonly>{initialExports.markdown}</textarea>
+              </label>
+              <label>
+                <span class="label-mono mb-1 block">Plain Text</span>
+                <textarea id="plain-output" class="min-h-44 w-full p-3 font-mono text-sm" readonly>{initialExports.plain}</textarea>
+              </label>
+              <label>
+                <span class="label-mono mb-1 block">Beehiiv-Ready HTML</span>
+                <textarea id="html-output" class="min-h-44 w-full p-3 font-mono text-sm" readonly>{initialExports.html}</textarea>
+              </label>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </Container>
+</Layout>
+
+<script is:inline type="application/json" id="newsletter-candidates" set:html={JSON.stringify(candidates)}></script>
+<script is:inline type="application/json" id="newsletter-initial-draft" set:html={JSON.stringify(initialDraft)}></script>
+<script is:inline type="application/json" id="newsletter-section-defaults" set:html={JSON.stringify(newsletterSectionDefaults)}></script>
+<script is:inline type="module" src="/scripts/backstage-newsletter.js"></script>

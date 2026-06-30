@@ -18,13 +18,19 @@ import Layout from '@/components/Layout.astro';
         </p>
       </header>
 
-      <!-- Beehiiv Newsletter Embed -->
-      <script is:inline async src="https://subscribe-forms.beehiiv.com/embed.js"></script>
-      <iframe 
-        src="https://subscribe-forms.beehiiv.com/8bd044bf-35a4-4f3a-8da4-cc7808c49496" 
-        class="beehiiv-embed" 
-        data-test-id="beehiiv-embed" 
-        style="width: 400px; height: 166px; margin: 0; border: 0; border-radius: 0 !important; background-color: transparent; box-shadow: 0 0 #0000; max-width: 100%; overflow: hidden;"></iframe>
+      <form id="newsletter-form" class="space-y-4 rounded border border-border bg-white p-6" aria-label="Newsletter sign up">
+        <label class="block">
+          <span class="label-mono mb-1 block">Email address</span>
+          <input type="email" name="email" autocomplete="email" required class="w-full p-3" placeholder="you@example.com" />
+        </label>
+        <label class="block">
+          <span class="label-mono mb-1 block">Name (optional)</span>
+          <input type="text" name="name" autocomplete="name" class="w-full p-3" placeholder="Your name" />
+        </label>
+        <input type="text" name="website" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
+        <button type="submit" class="btn btn-primary w-full">Subscribe</button>
+        <p id="success-message" class="hidden text-sm text-forest" aria-live="polite">You are subscribed. Welcome to the movement.</p>
+      </form>
 
       <!-- What You'll Get -->
       <section class="mt-12">
@@ -71,3 +77,5 @@ import Layout from '@/components/Layout.astro';
   </div>
 
   </Layout>
+
+<script is:inline type="module" src="/scripts/newsletter-signup.js"></script>

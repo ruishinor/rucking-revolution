@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-labelledby="title desc">
+  <title id="title">Red Rucker placeholder panel</title>
+  <desc id="desc">A graphic placeholder for Red Rucker comic episodes.</desc>
+  <rect width="1200" height="900" fill="#eef2f4"/>
+  <rect x="72" y="72" width="1056" height="756" fill="#f7f9fa" stroke="#11161a" stroke-width="12"/>
+  <path d="M154 682h892" stroke="#8a1e1e" stroke-width="18"/>
+  <circle cx="382" cy="358" r="106" fill="#8a1e1e"/>
+  <path d="M306 522c42-88 112-132 210-132s168 44 210 132" fill="none" stroke="#11161a" stroke-width="24" stroke-linecap="round"/>
+  <path d="M660 326h196v206H660z" fill="#32443c"/>
+  <path d="M700 326v-68h116v68" fill="none" stroke="#11161a" stroke-width="20"/>
+  <text x="154" y="190" fill="#11161a" font-family="Arial, sans-serif" font-size="76" font-weight="800">RED RUCKER</text>
+  <text x="154" y="764" fill="#4f5a63" font-family="Arial, sans-serif" font-size="34" font-weight="700">EPISODE ART COMING SOON</text>
+</svg>

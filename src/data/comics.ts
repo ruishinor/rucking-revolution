@@ -12,7 +12,7 @@ export const comics: Comic[] = [
     id: '1',
     title: 'First Mission',
     episode: 1,
-    image: '/assets/sample-webcomic-01.png',
+    image: '/images/comics/red-rucker-placeholder.svg',
     caption: 'Red Rucker takes on the first ruck march.',
     lesson: 'Start slow, build endurance, and always check your gear.'
   },
@@ -20,7 +20,7 @@ export const comics: Comic[] = [
     id: '2',
     title: 'The Hill Challenge',
     episode: 2,
-    image: '/assets/sample-webcomic-02.png',
+    image: '/images/comics/red-rucker-placeholder.svg',
     caption: "Steep hills test the team's resolve.",
     lesson: 'When the climb gets tough, lean on your crew and keep moving forward.'
   },
@@ -28,7 +28,7 @@ export const comics: Comic[] = [
     id: '3',
     title: 'Rain or Shine',
     episode: 3,
-    image: '/assets/sample-webcomic-03.png',
+    image: '/images/comics/red-rucker-placeholder.svg',
     caption: 'Weather turns bad, but the trek continues.',
     lesson: 'Adaptability is key—adjust your pace, but never quit.'
   }

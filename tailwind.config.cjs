@@ -8,7 +8,7 @@ module.exports = {
       colors: {
         primary: '#8B0000',
         secondary: '#1C1C1C',
-        accent: '#E85C2A',
+        accent: '#a23312',
       },
     },
   },

@@ -19,7 +19,7 @@ const adminSecret = process.env.BACKSTAGE_SECRET;
 // Prefer header-based secrets to avoid leaking secrets in query strings or logs.
 // Accepts `Authorization: Bearer <secret>` or `x-vercel-protection-key` header.
 const headerAuth = (Astro.request?.headers?.get('authorization') || Astro.request?.headers?.get('x-vercel-protection-key') || '')?.toString();
-const providedSecret = (headerAuth.replace(/^Bearer\s+/i, '') || Astro.url.searchParams.get('access_key')) ?? '';
+const providedSecret = headerAuth.replace(/^Bearer\s+/i, '');
 
 function secretsMatch(expected: string, provided: string): boolean {
   const expectedBuf = Buffer.from(expected);
@@ -118,15 +118,15 @@ const stats = {
         <div class="p-6 border rounded-lg bg-gray-50">
           <div class="flex items-center justify-between">
             <div>
-              <h3 class="font-semibold mb-1">Send Newsletter</h3>
-              <p class="text-sm text-muted">Compose and send to your subscriber list</p>
+              <h3 class="font-semibold mb-1">Weekly Newsletter Assembler</h3>
+              <p class="text-sm text-muted">Assemble an issue and copy it into Beehiiv</p>
             </div>
-            <button 
-              type="button"
+            <a
+              href="/backstage/newsletter"
               class="px-6 py-2 bg-primary text-white rounded-md hover:bg-primary/90 transition-colors"
             >
-              Compose Email
-            </button>
+              Open Assembler
+            </a>
           </div>
           <hr class="my-6" />
           <div class="text-sm text-muted">
@@ -192,6 +192,9 @@ const stats = {
         <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           <a href="/newsletter" class="p-4 border rounded-lg hover:bg-gray-50 transition-colors">
             <span class="font-semibold">Newsletter Signup →</span>
+          </a>
+          <a href="/backstage/newsletter" class="p-4 border rounded-lg hover:bg-gray-50 transition-colors">
+            <span class="font-semibold">Newsletter Assembler -></span>
           </a>
           <a href="/contact" class="p-4 border rounded-lg hover:bg-gray-50 transition-colors">
             <span class="font-semibold">Contact Page →</span>

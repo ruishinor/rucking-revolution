@@ -1,0 +1,588 @@
+---
+export const prerender = false;
+
+import Layout from '@/components/Layout.astro';
+import Container from '@/components/Container.astro';
+import { PRIVACY_SUPPORT_EMAIL } from '@/lib/privacy';
+
+const privacyRights = [
+  'Right to access your personal data',
+  'Right to correct inaccurate data',
+  'Right to request erasure',
+  'Right to restrict processing',
+  'Right to object to certain processing',
+  'Right to data portability',
+  'Right to withdraw consent at any time',
+  'Right to request human review where automation affects you',
+];
+
+const dataCategories = [
+  {
+    heading: 'Data you provide',
+    copy: 'Email addresses, form content, and any optional details you choose to send when contacting us, subscribing, or contributing content.',
+  },
+  {
+    heading: 'Browser-side preferences',
+    copy: 'Theme selection, cookie consent state, and cookie category preferences stored in your browser so the site behaves consistently.',
+  },
+  {
+    heading: 'Operational telemetry',
+    copy: 'Limited technical request metadata used for abuse prevention, rate limiting, and reliability. We minimize and redact this data wherever possible.',
+  },
+];
+
+const processingPrinciples = [
+  'Data minimization in forms, prompts, and operational logs',
+  'Client-side export and deletion tools without server persistence',
+  'Human review for any deletion request that could affect server-side records',
+  'No Google or Gemini analytics, models, or ad tooling added to this site',
+];
+---
+
+<Layout title="Settings & Compliance - Rucking Revolution" description="Consolidated settings, FAQ, about section, and legal compliance tools." currentPage="/settings">
+  <div class="bg-surface py-12">
+    <Container>
+      <div class="max-w-6xl mx-auto">
+        <header class="mb-8 border-b pb-6">
+          <h1 class="text-4xl font-heading text-secondary">Settings & Compliance</h1>
+          <p class="text-muted-foreground mt-2 font-serif">
+            Manage your preferences, view platform details, and access compliance controls.
+          </p>
+        </header>
+
+        <div class="grid gap-8 md:grid-cols-[240px_1fr]">
+          <!-- Sidebar Navigation -->
+          <nav aria-label="Settings navigation" class="flex flex-col gap-2 border-r pr-4" id="settings-nav" role="tablist">
+            <button 
+              type="button" 
+              role="tab"
+              id="tab-about"
+              aria-controls="about-tab"
+              class="tab-btn w-full text-left px-4 py-3 rounded-lg font-semibold text-sm transition-all hover:bg-muted-50"
+              data-target="about-tab"
+              aria-selected="true"
+            >
+              ℹ️ About Platform
+            </button>
+            <button 
+              type="button" 
+              role="tab"
+              id="tab-faq"
+              aria-controls="faq-tab"
+              class="tab-btn w-full text-left px-4 py-3 rounded-lg font-semibold text-sm transition-all hover:bg-muted-50 text-muted-foreground"
+              data-target="faq-tab"
+              aria-selected="false"
+            >
+              ❓ FAQ
+            </button>
+            <button 
+              type="button" 
+              role="tab"
+              id="tab-privacy"
+              aria-controls="privacy-tab"
+              class="tab-btn w-full text-left px-4 py-3 rounded-lg font-semibold text-sm transition-all hover:bg-muted-50 text-muted-foreground"
+              data-target="privacy-tab"
+              aria-selected="false"
+            >
+              🔒 Privacy & GDPR
+            </button>
+            <button 
+              type="button" 
+              role="tab"
+              id="tab-terms"
+              aria-controls="terms-tab"
+              class="tab-btn w-full text-left px-4 py-3 rounded-lg font-semibold text-sm transition-all hover:bg-muted-50 text-muted-foreground"
+              data-target="terms-tab"
+              aria-selected="false"
+            >
+              📄 Terms of Service
+            </button>
+            <button 
+              type="button" 
+              role="tab"
+              id="tab-typography"
+              aria-controls="typography-tab"
+              class="tab-btn w-full text-left px-4 py-3 rounded-lg font-semibold text-sm transition-all hover:bg-muted-50 text-muted-foreground"
+              data-target="typography-tab"
+              aria-selected="false"
+            >
+              ✍️ Typography Specs
+            </button>
+          </nav>
+
+          <!-- Settings Panels -->
+          <div class="space-y-8" id="settings-panels">
+            <!-- About Tab -->
+            <section id="about-tab" class="tab-panel space-y-8" role="tabpanel" aria-labelledby="tab-about">
+              <div>
+                <h2 class="text-3xl font-heading text-secondary mb-4">About Rucking Revolution</h2>
+                <p class="text-lg text-muted-foreground leading-relaxed">
+                  Building a stronger community through consistency, personal growth, and outdoor endurance.
+                </p>
+              </div>
+
+              <div class="border-t pt-6">
+                <h3 class="text-xl font-heading text-secondary mb-3">Our Mission</h3>
+                <p class="text-muted-foreground leading-relaxed mb-4">
+                  Rucking Revolution aims to establish rucking as a fitness standard, making it accessible to everyone seeking a sustainable way to build strength. We believe that weighted walking is the ultimate functional exercise—a practice that develops physical durability and mental clarity. Even more, when done with others, it can create more authentic and lasting social connections and forge a community through enduring adversity together.
+                </p>
+                <p class="text-muted-foreground leading-relaxed">
+                  We provide structured knowledge, tools, training plans, and community resources necessary for individuals and local groups to master the fundamentals of rucking, and to foster and promote a culture in which rucking is recognised as a lifelong activity for improved health and overall well-being.
+                </p>
+              </div>
+
+              <div class="border-t pt-6">
+                <h3 class="text-xl font-heading text-secondary mb-4">Our Philosophy</h3>
+                <div class="grid gap-6 md:grid-cols-3">
+                  <div class="p-5 border border-border rounded-lg bg-background">
+                    <h4 class="font-heading text-secondary mb-2">Discipline First</h4>
+                    <p class="text-muted-foreground text-xs leading-relaxed">
+                      Rucking rewards consistency over intensity. We emphasize progressive overload, proper form, and sustainable training habits that build resilience over time.
+                    </p>
+                  </div>
+                  <div class="p-5 border border-border rounded-lg bg-background">
+                    <h4 class="font-heading text-secondary mb-2">Leadership in Motion</h4>
+                    <p class="text-muted-foreground text-xs leading-relaxed">
+                      Every ruck is an opportunity to lead and be led. Our platform teaches leadership principles through crew dynamics, after-action reviews, and field exercises.
+                    </p>
+                  </div>
+                  <div class="p-5 border border-border rounded-lg bg-background">
+                    <h4 class="font-heading text-secondary mb-2">Community Sustains</h4>
+                    <p class="text-muted-foreground text-xs leading-relaxed">
+                      Individual ruckers are strong. Rucking crews are unstoppable. We build tools and resources that help crews form, grow, and sustain their practice together.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="border-t pt-6">
+                <h3 class="text-xl font-heading text-secondary mb-3">The Movement</h3>
+                <p class="text-muted-foreground leading-relaxed mb-4">
+                  Rucking Revolution is more than a website—it's a growing network of individuals, crews, and communities who share a commitment to carrying the load together.
+                </p>
+                <div class="grid gap-4 md:grid-cols-2">
+                  <div class="p-5 border border-border rounded-lg bg-background">
+                    <h4 class="font-heading text-secondary mb-2">For Individuals</h4>
+                    <ul class="list-disc list-inside text-muted-foreground text-xs space-y-1">
+                      <li>Training programs and workout generators</li>
+                      <li>Performance kit guides and recommendations</li>
+                      <li>Route planning and event discovery</li>
+                      <li>Leadership development resources</li>
+                    </ul>
+                  </div>
+                  <div class="p-5 border border-border rounded-lg bg-background">
+                    <h4 class="font-heading text-secondary mb-2">For Crews</h4>
+                    <ul class="list-disc list-inside text-muted-foreground text-xs space-y-1">
+                      <li>Crew formation and culture building</li>
+                      <li>After-action review systems</li>
+                      <li>Team training programming</li>
+                      <li>Event coordination tools</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- FAQ Tab -->
+            <section id="faq-tab" class="tab-panel hidden space-y-6" role="tabpanel" aria-labelledby="tab-faq">
+              <div>
+                <h2 class="text-3xl font-heading text-secondary mb-4">Frequently Asked Questions</h2>
+                <p class="text-muted-foreground mb-6 font-serif">
+                  Search or browse our consolidated platform documentation and FAQs.
+                </p>
+              </div>
+
+              <!-- FAQ Search -->
+              <div class="relative max-w-xl mb-8">
+                <input 
+                  type="text" 
+                  id="faq-search" 
+                  placeholder="Search FAQs (type at least 4 characters)..." 
+                  class="w-full px-4 py-3 pl-12 border rounded-lg focus:outline-none focus:ring-2 focus:ring-accent bg-background text-foreground"
+                />
+                <svg class="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                <p id="search-results-count" class="text-sm text-muted mt-2 hidden"></p>
+              </div>
+
+              <div class="space-y-8">
+                <section class="faq-section">
+                  <h3 class="text-xl font-heading text-secondary border-b pb-2 mb-4">Getting Started with Rucking</h3>
+                  <div class="space-y-4">
+                    <details class="group border border-border rounded-lg bg-background overflow-hidden">
+                      <summary class="flex items-center justify-between p-4 cursor-pointer hover:bg-panel transition-colors">
+                        <span class="font-semibold text-sm text-secondary">What is Rucking?</span>
+                        <svg class="w-4 h-4 text-primary transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                      </summary>
+                      <div class="p-4 text-muted-foreground text-sm leading-relaxed border-t border-border bg-surface">
+                        Rucking is walking or hiking with a weighted backpack (rucksack). It's a full-body exercise that builds cardiovascular fitness, muscular endurance, and mental resilience. Unlike running, rucking is low-impact and can be done at any fitness level with the right weight progression.
+                      </div>
+                    </details>
+                    <details class="group border border-border rounded-lg bg-background overflow-hidden">
+                      <summary class="flex items-center justify-between p-4 cursor-pointer hover:bg-panel transition-colors">
+                        <span class="font-semibold text-sm text-secondary">How do I start rucking?</span>
+                        <svg class="w-4 h-4 text-primary transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                      </summary>
+                      <div class="p-4 text-muted-foreground text-sm leading-relaxed border-t border-border bg-surface">
+                        <ol class="list-decimal list-inside space-y-1.5">
+                          <li>Get a sturdy backpack that fits properly</li>
+                          <li>Start with 10-15% of your body weight</li>
+                          <li>Begin with short distances (1-2 miles)</li>
+                          <li>Focus on proper form: upright posture, engage core, comfortable stride</li>
+                          <li>Progress gradually over weeks and months</li>
+                        </ol>
+                      </div>
+                    </details>
+                    <details class="group border border-border rounded-lg bg-background overflow-hidden">
+                      <summary class="flex items-center justify-between p-4 cursor-pointer hover:bg-panel transition-colors">
+                        <span class="font-semibold text-sm text-secondary">What weight should I start with?</span>
+                        <svg class="w-4 h-4 text-primary transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                      </summary>
+                      <div class="p-4 text-muted-foreground text-sm leading-relaxed border-t border-border bg-surface">
+                        A good starting point is 10-15% of your body weight. If you weigh 180 lbs, start with 18-27 lbs. You can use household items, books, or sandbags to add weight initially. As you progress, you can invest in purpose-made rucking weight plates or weighted vests.
+                      </div>
+                    </details>
+                  </div>
+                </section>
+
+                <section class="faq-section">
+                  <h3 class="text-xl font-heading text-secondary border-b pb-2 mb-4">Training & Programming</h3>
+                  <div class="space-y-4">
+                    <details class="group border border-border rounded-lg bg-background overflow-hidden">
+                      <summary class="flex items-center justify-between p-4 cursor-pointer hover:bg-panel transition-colors">
+                        <span class="font-semibold text-sm text-secondary">How often should I ruck?</span>
+                        <svg class="w-4 h-4 text-primary transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                      </summary>
+                      <div class="p-4 text-muted-foreground text-sm leading-relaxed border-t border-border bg-surface">
+                        Most ruckers train 2-4 times per week, with rest days in between. Begin with 2 sessions and add more as your body adapts. Include variety: shorter, heavier rucks for strength; longer, lighter rucks for endurance.
+                      </div>
+                    </details>
+                    <details class="group border border-border rounded-lg bg-background overflow-hidden">
+                      <summary class="flex items-center justify-between p-4 cursor-pointer hover:bg-panel transition-colors">
+                        <span class="font-semibold text-sm text-secondary">How do I prevent back pain while rucking?</span>
+                        <svg class="w-4 h-4 text-primary transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                      </summary>
+                      <div class="p-4 text-muted-foreground text-sm leading-relaxed border-t border-border bg-surface">
+                        Prevent back issues with these strategies:
+                        <ul class="list-disc list-inside space-y-1.5 mt-2">
+                          <li>Ensure proper backpack fit with waist strap carrying most of the load</li>
+                          <li>Start with lighter weights and progress slowly</li>
+                          <li>Maintain upright posture</li>
+                          <li>Strengthen your core and back muscles</li>
+                        </ul>
+                      </div>
+                    </details>
+                  </div>
+                </section>
+
+                <section class="faq-section">
+                  <h3 class="text-xl font-heading text-secondary border-b pb-2 mb-4">Community & Crews</h3>
+                  <div class="space-y-4">
+                    <details class="group border border-border rounded-lg bg-background overflow-hidden">
+                      <summary class="flex items-center justify-between p-4 cursor-pointer hover:bg-panel transition-colors">
+                        <span class="font-semibold text-sm text-secondary">What is a rucking crew?</span>
+                        <svg class="w-4 h-4 text-primary transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                      </summary>
+                      <div class="p-4 text-muted-foreground text-sm leading-relaxed border-t border-border bg-surface">
+                        A rucking crew is a group of individuals who train together regularly. Crews provide accountability, camaraderie, and motivation. Many crews follow structured training programs, conduct after-action reviews, and participate in events together.
+                      </div>
+                    </details>
+                    <details class="group border border-border rounded-lg bg-background overflow-hidden">
+                      <summary class="flex items-center justify-between p-4 cursor-pointer hover:bg-panel transition-colors">
+                        <span class="font-semibold text-sm text-secondary">What are After Action Reviews (AARs)?</span>
+                        <svg class="w-4 h-4 text-primary transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                      </summary>
+                      <div class="p-4 text-muted-foreground text-sm leading-relaxed border-t border-border bg-surface">
+                        After Action Reviews (AAR) are structured debriefs conducted after training sessions or events. They help crews learn from each experience by discussing what went well, what could improve, and what actions to take next. AARs are a core practice in military and tactical communities.
+                      </div>
+                    </details>
+                  </div>
+                </section>
+              </div>
+            </section>
+
+            <!-- Privacy GDPR Tab -->
+            <section id="privacy-tab" class="tab-panel hidden space-y-8" role="tabpanel" aria-labelledby="tab-privacy">
+              <div>
+                <h2 class="text-3xl font-heading text-secondary mb-2">Privacy & GDPR Controls</h2>
+                <p class="text-muted-foreground leading-relaxed font-serif">
+                  Rucking Revolution aligns its privacy handling with GDPR, EEA, and Norwegian requirements. Clear, local-first control of your data.
+                </p>
+                <p class="text-xs text-muted mt-2">Last updated: June 5, 2026</p>
+              </div>
+
+              <!-- GDPR Article 20 Portability Exporter -->
+              <article id="article-20" class="p-6 border border-border rounded-lg bg-background">
+                <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+                  <div>
+                    <span class="text-xs font-mono uppercase tracking-widest text-primary">GDPR Article 20</span>
+                    <h3 class="text-xl font-heading text-secondary mt-1">Self-Service Data Exporter</h3>
+                    <p class="text-xs text-muted-foreground mt-2 max-w-xl">
+                      Export privacy-related settings stored locally in your browser (theme selection, cookie consent, preferences). No personal data is stored on our servers.
+                    </p>
+                  </div>
+                  <button id="privacy-export-button" type="button" class="btn btn-primary btn-sm flex-shrink-0">Generate export</button>
+                </div>
+                <div class="mt-4 rounded border bg-surface p-4">
+                  <div class="flex justify-between items-center mb-2">
+                    <span class="text-xs font-semibold text-secondary">Export Package Preview</span>
+                    <a id="privacy-export-download" class="hidden text-xs font-semibold text-primary hover:underline" download="rucking-revolution-privacy-export.json">Download JSON</a>
+                  </div>
+                  <pre id="privacy-export-preview" class="text-xs bg-secondary text-white p-3 rounded max-h-40 overflow-auto font-mono">Run the exporter to generate your data package.</pre>
+                </div>
+              </article>
+
+              <!-- GDPR Article 17 Erasure Engine -->
+              <article id="article-17" class="p-6 border border-border rounded-lg bg-background">
+                <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+                  <div>
+                    <span class="text-xs font-mono uppercase tracking-widest text-primary">GDPR Article 17</span>
+                    <h3 class="text-xl font-heading text-secondary mt-1">Right to be Forgotten Deletion Engine</h3>
+                    <p class="text-xs text-muted-foreground mt-2 max-w-xl">
+                      Wipe all known local browser settings, choices, and cookies immediately. For server-side contact forms, a manual review request is filed.
+                    </p>
+                  </div>
+                  <button id="privacy-erasure-button" type="button" class="btn btn-secondary btn-sm flex-shrink-0">Request erasure</button>
+                </div>
+                <label for="privacy-erasure-confirm" class="mt-4 flex cursor-pointer items-start gap-2.5 rounded border bg-surface p-3">
+                  <input id="privacy-erasure-confirm" type="checkbox" class="mt-1 h-4 w-4" />
+                  <span class="text-xs text-muted-foreground leading-relaxed">
+                    I confirm that I want to delete all settings stored in this browser. Deletion of contact records requires manual review.
+                  </span>
+                </label>
+                <div class="mt-4 rounded border bg-surface p-4">
+                  <span class="text-xs font-semibold block mb-2 text-secondary">Erasure Result Package</span>
+                  <pre id="privacy-erasure-preview" class="text-xs bg-secondary text-white p-3 rounded max-h-40 overflow-auto font-mono">Confirm deletion to view the erasure package.</pre>
+                </div>
+              </article>
+
+              <div class="grid gap-6 md:grid-cols-2">
+                <!-- Contact info -->
+                <div class="p-5 border rounded-lg bg-background">
+                  <h4 class="font-heading text-secondary mb-2">Data Protection Officer</h4>
+                  <p class="text-xs text-muted-foreground leading-relaxed">
+                    <strong>Controller:</strong> Rucking Revolution, Norway<br/>
+                    <strong>Email:</strong> <a href={`mailto:${PRIVACY_SUPPORT_EMAIL}`} class="text-primary hover:underline">{PRIVACY_SUPPORT_EMAIL}</a><br/>
+                    <strong>Cookie Preferences:</strong> 
+                    <button type="button" class="text-primary hover:underline font-semibold" data-cookie-preferences-trigger>
+                      Manage Cookies
+                    </button>
+                  </p>
+                </div>
+                <!-- DPIA summary -->
+                <div class="p-5 border rounded-lg bg-background">
+                  <h4 class="font-heading text-secondary mb-2">Privacy Safeguards</h4>
+                  <ul class="list-disc list-inside text-xs text-muted-foreground space-y-1">
+                    {processingPrinciples.map((item) => (
+                      <li>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+
+              <!-- Rights checklist -->
+              <div class="p-6 border border-border rounded-lg bg-background">
+                <h4 class="font-heading text-secondary mb-3">Your Rights under GDPR</h4>
+                <ul class="grid gap-2 text-xs text-muted-foreground sm:grid-cols-2">
+                  {privacyRights.map((right) => (
+                    <li class="p-2.5 border rounded bg-surface">{right}</li>
+                  ))}
+                </ul>
+              </div>
+            </section>
+
+            <!-- Terms Tab -->
+            <section id="terms-tab" class="tab-panel hidden space-y-8" role="tabpanel" aria-labelledby="tab-terms">
+              <div>
+                <h2 class="text-3xl font-heading text-secondary mb-2">Terms of Service</h2>
+                <p class="text-muted-foreground leading-relaxed font-serif">
+                  Clear, simple conditions for using Rucking Revolution content and training tools.
+                </p>
+                <p class="text-xs text-muted mt-2">Last updated: June 5, 2026</p>
+              </div>
+
+              <div class="space-y-6">
+                <div class="p-5 border rounded-lg bg-background">
+                  <h3 class="font-heading text-secondary mb-2">1. Agreement & Acceptance</h3>
+                  <p class="text-muted-foreground text-xs leading-relaxed">
+                    By using this site, you agree to follow these terms. All materials are provided for educational purposes. We try to keep information accurate, but we make no guarantees regarding completeness or availability.
+                  </p>
+                </div>
+
+                <div class="p-5 border rounded-lg bg-background">
+                  <h3 class="font-heading text-secondary mb-2">2. Acceptable Use</h3>
+                  <p class="text-muted-foreground text-xs leading-relaxed">
+                    You must use the site only for lawful, fitness-related activities. Scraping, unauthorized access attempts, or submission of harmful material is strictly forbidden.
+                  </p>
+                </div>
+
+                <div class="p-5 border rounded-lg bg-background">
+                  <h3 class="font-heading text-secondary mb-2">3. Health & Medical Disclaimer</h3>
+                  <p class="text-muted-foreground text-xs leading-relaxed font-semibold">
+                    Rucking involves physical effort. Consultation with a medical professional is recommended before beginning a training routine. You assume all risks associated with weighted training.
+                  </p>
+                </div>
+
+                <div class="p-5 border rounded-lg bg-background">
+                  <h3 class="font-heading text-secondary mb-2">4. Governing Law</h3>
+                  <p class="text-muted-foreground text-xs leading-relaxed">
+                    These terms are governed by Norwegian law. Data protection and portability rights remain fully compliant with GDPR.
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            <!-- Typography & Readability Tab -->
+            <section id="typography-tab" class="tab-panel hidden space-y-6" role="tabpanel" aria-labelledby="tab-typography">
+              <div>
+                <h2 class="text-3xl font-heading text-secondary mb-4">Typography & Readability Specifications</h2>
+                <p class="text-muted-foreground mb-6 font-serif">
+                  A set of typography specifications optimized for maximum readability and inclusivity across diverse accessibility needs, including visual impairments and neurodivergence.
+                </p>
+              </div>
+
+              <div class="space-y-6">
+                <div class="p-5 border rounded-lg bg-background">
+                  <h3 class="font-heading text-secondary mb-3">Suggested Inclusive Font Families</h3>
+                  <div class="grid gap-4 sm:grid-cols-2">
+                    <div class="p-4 border rounded bg-surface">
+                      <span class="text-xs font-mono uppercase tracking-widest text-primary block mb-1">Recommended Sans-serif</span>
+                      <strong class="text-base text-secondary block font-sans">IBM Plex Sans</strong>
+                      <p class="text-xs text-muted-foreground mt-2 leading-relaxed">
+                        Specifically engineered to prevent character confusion. It features distinct letterforms (e.g. a tail on lowercase 'l', crossbars on uppercase 'I', and slashed or dotted zero '0'). Open counters/apertures keep glyphs legible at small sizes.
+                      </p>
+                    </div>
+                    <div class="p-4 border rounded bg-surface">
+                      <span class="text-xs font-mono uppercase tracking-widest text-primary block mb-1">Recommended Serif</span>
+                      <strong class="text-base text-secondary block font-serif">Source Serif 4</strong>
+                      <p class="text-xs text-muted-foreground mt-2 leading-relaxed">
+                        A clean, classical serif optimized for reading long blocks of text on screens. Generous character apertures and moderate stroke contrast prevent fatigue for neurodivergent or visually impaired users.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="p-5 border rounded-lg bg-background">
+                  <h3 class="font-heading text-secondary mb-3">Readability Design Parameters</h3>
+                  <div class="grid gap-4 sm:grid-cols-3">
+                    <div class="p-4 border rounded bg-surface">
+                      <span class="text-xs font-mono uppercase tracking-widest text-primary block mb-1">Stroke Weight</span>
+                      <p class="text-xs text-muted-foreground mt-1 leading-relaxed">
+                        Prefer stroke weights between 400 (regular) and 500 (medium) for body text. Avoid hairline or ultra-light weights as they collapse under low contrast or visual impairments.
+                      </p>
+                    </div>
+                    <div class="p-4 border rounded bg-surface">
+                      <span class="text-xs font-mono uppercase tracking-widest text-primary block mb-1">Character Spacing</span>
+                      <p class="text-xs text-muted-foreground mt-1 leading-relaxed">
+                        Sufficient character tracking (letter-spacing) is vital. Standard tracking works well for IBM Plex Sans, while tags and headers use slightly expanded tracking. Avoid tight spacing.
+                      </p>
+                    </div>
+                    <div class="p-4 border rounded bg-surface">
+                      <span class="text-xs font-mono uppercase tracking-widest text-primary block mb-1">X-Height & Apertures</span>
+                      <p class="text-xs text-muted-foreground mt-1 leading-relaxed">
+                        Fonts with a large x-height (height of lowercase letters) relative to capitals stay legible at smaller scales. Large open apertures prevent letters like 'e', 'c', and 'o' from merging.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="p-5 border border-border rounded-lg bg-background">
+                  <h3 class="font-heading text-secondary mb-2">Standard Line Heights (Leading)</h3>
+                  <p class="text-muted-foreground text-xs leading-relaxed">
+                    Our platform enforces a line height of <strong>1.68</strong> (168% of the font size) for long-form body copy. This spacing helps prevent "visual crowding" and makes text tracking easier for readers with dyslexia or low vision.
+                  </p>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </Container>
+  </div>
+
+  <!-- Client-side Tab Switcher & GDPR Router -->
+  <script is:inline>
+    (function () {
+      function initTabSwitcher() {
+        const nav = document.getElementById('settings-nav');
+        if (!nav) return;
+        const buttons = nav.querySelectorAll('.tab-btn');
+        const panels = document.querySelectorAll('.tab-panel');
+
+        function activateTab(targetId) {
+          buttons.forEach((btn) => {
+            const isMatch = btn.dataset.target === targetId;
+            btn.setAttribute('aria-selected', String(isMatch));
+            if (isMatch) {
+              btn.classList.remove('text-muted-foreground');
+              btn.classList.add('bg-muted-50');
+            } else {
+              btn.classList.add('text-muted-foreground');
+              btn.classList.remove('bg-muted-50');
+            }
+          });
+
+          panels.forEach((panel) => {
+            if (panel.id === targetId) {
+              panel.classList.remove('hidden');
+            } else {
+              panel.classList.add('hidden');
+            }
+          });
+        }
+
+        buttons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activateTab(btn.dataset.target);
+            // Sync URL parameter silently
+            const tabName = btn.dataset.target.replace('-tab', '');
+            const newUrl = new URL(window.location.href);
+            newUrl.searchParams.set('tab', tabName);
+            window.history.replaceState(null, '', newUrl.toString());
+          });
+        });
+
+        // Initialize from URL parameter
+        const params = new URLSearchParams(window.location.search);
+        const tabParam = params.get('tab');
+        if (tabParam && document.getElementById(tabParam + '-tab')) {
+          activateTab(tabParam + '-tab');
+        } else if (window.location.hash) {
+          // If hash exists, try to route
+          const hash = window.location.hash;
+          if (hash.includes('article-17') || hash.includes('article-20')) {
+            activateTab('privacy-tab');
+            setTimeout(() => {
+              const el = document.querySelector(hash);
+              if (el) el.scrollIntoView({ behavior: 'smooth' });
+            }, 100);
+          }
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initTabSwitcher);
+      } else {
+        initTabSwitcher();
+      }
+    })();
+  </script>
+
+  <script is:inline type="module" src="/scripts/privacy-tools.js"></script>
+  <script is:inline type="module" src="/scripts/faq-search.js"></script>
+</Layout>

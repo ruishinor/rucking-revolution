@@ -1,33 +1,89 @@
 ---
-// CookieConsent Component
-// GDPR and Norwegian Personal Data Act (Personopplysningsloven) compliant cookie consent banner
 ---
-<div id="cookie-consent" role="dialog" aria-label="Cookie consent" aria-modal="false" aria-hidden="true" class="fixed bottom-0 left-0 right-0 bg-gray-900 text-white p-4 shadow-lg z-50 hidden">
-  <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-    <div class="flex-1">
-      <h3 class="font-semibold mb-2">Cookie Policy</h3>
-      <p class="text-sm text-gray-300">
-        We use cookies to enhance your browsing experience. In accordance with the EU General Data Protection Regulation (GDPR) and the Norwegian Personal Data Act (Personopplysningsloven), we require your consent before setting non-essential cookies. Essential cookies required for site functionality are always active.
-        <a href="/privacy" class="underline hover:text-white">Learn more</a>
-      </p>
+
+<div
+  id="cookie-consent"
+  role="dialog"
+  aria-label="Cookie preferences"
+  aria-modal="false"
+  aria-hidden="true"
+  class="fixed inset-x-0 bottom-0 z-50 hidden border-t border-white/10 bg-[color:var(--rr-color-dialog-bg)] text-[color:var(--rr-color-dialog-foreground)] shadow-2xl"
+>
+  <div class="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
+    <div class="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+      <div class="max-w-3xl">
+        <p class="eyebrow mb-2">Cookie preferences</p>
+        <h2 class="text-2xl font-heading text-white">Choose what this site stores in your browser</h2>
+        <p class="mt-3 text-sm leading-relaxed text-[color:var(--rr-color-dialog-muted)]">
+          Essential storage keeps the site working. Optional analytics and marketing categories stay off until you choose otherwise.
+          <a href="/privacy" class="rr-support-link ml-1 hover:underline">Review the privacy policy</a>
+        </p>
+      </div>
+
+      <div class="grid gap-3 sm:min-w-[18rem]">
+        <button id="cookie-customize" type="button" class="btn btn-utility w-full">
+          Customize
+        </button>
+        <button id="cookie-reject" type="button" class="btn btn-secondary w-full">
+          Essential only
+        </button>
+        <button id="cookie-accept" type="button" class="btn btn-primary w-full">
+          Accept all
+        </button>
+      </div>
     </div>
-    <div class="flex flex-col sm:flex-row gap-2">
-      <button 
-        id="cookie-reject" 
-        class="px-4 py-2 border border-gray-500 rounded hover:bg-gray-800 transition-colors text-sm"
-        aria-label="Reject non-essential cookies"
-      >
-        Reject Non-Essential
-      </button>
-      <button 
-        id="cookie-accept" 
-        class="px-4 py-2 bg-accent text-white rounded hover:bg-accent/90 transition-colors text-sm"
-        aria-label="Accept all cookies"
-      >
-        Accept All
-      </button>
+
+    <div id="cookie-preferences-panel" class="mt-5 hidden rounded-lg border border-white/10 bg-white/5 p-4">
+      <div class="grid gap-4 md:grid-cols-3">
+        <label class="rounded-lg border border-white/10 bg-white/5 p-4">
+          <span class="flex items-start justify-between gap-3">
+            <span>
+              <span class="block font-semibold text-white">Essential</span>
+              <span class="mt-1 block text-sm text-[color:var(--rr-color-dialog-muted)]">
+                Theme, consent state, and basic site operation.
+              </span>
+            </span>
+            <input type="checkbox" checked disabled aria-label="Essential cookies are always enabled" />
+          </span>
+        </label>
+
+        <label class="rounded-lg border border-white/10 bg-white/5 p-4">
+          <span class="flex items-start justify-between gap-3">
+            <span>
+              <span class="block font-semibold text-white">Analytics</span>
+              <span class="mt-1 block text-sm text-[color:var(--rr-color-dialog-muted)]">
+                Anonymous usage measurement when the site adds it later.
+              </span>
+            </span>
+            <input id="cookie-analytics" type="checkbox" aria-label="Enable analytics cookies" />
+          </span>
+        </label>
+
+        <label class="rounded-lg border border-white/10 bg-white/5 p-4">
+          <span class="flex items-start justify-between gap-3">
+            <span>
+              <span class="block font-semibold text-white">Marketing</span>
+              <span class="mt-1 block text-sm text-[color:var(--rr-color-dialog-muted)]">
+                Off by default. Required for any future campaign or ad tooling.
+              </span>
+            </span>
+            <input id="cookie-marketing" type="checkbox" aria-label="Enable marketing cookies" />
+          </span>
+        </label>
+      </div>
+
+      <div class="mt-4 flex flex-wrap gap-3">
+        <button id="cookie-save" type="button" class="btn btn-primary">
+          Save preferences
+        </button>
+        <button id="cookie-cancel" type="button" class="btn btn-utility">
+          Cancel
+        </button>
+      </div>
     </div>
+
+    <p id="cookie-consent-status" class="sr-only" aria-live="polite" aria-atomic="true"></p>
   </div>
 </div>
 
-<script type="module" src="/scripts/cookie-consent.js" is:inline></script>
+<script is:inline type="module" src="/scripts/cookie-consent.js"></script>

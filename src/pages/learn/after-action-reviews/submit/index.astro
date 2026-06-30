@@ -407,5 +407,5 @@ const allowPublicSubmissions = aarConfiguration.enabled;
   {allowPublicSubmissions ? (
     <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   ) : null}
-  <script type="module" src="/scripts/aar-submit.js" is:inline></script>
+  <script is:inline type="module" src="/scripts/aar-submit.js"></script>
 </Layout>

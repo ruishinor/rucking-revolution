@@ -6,10 +6,13 @@ import {
 import {
   checkRateLimit,
   createRequestId,
+  getRequesterIp,
   getRequesterKey,
+  hasAcceptableContentLength,
   isSameOriginRequest,
   jsonResponse,
   logApiEvent,
+  readBytesWithSizeLimit,
   sanitizeErrorForClient,
   validateWebhookUrl,
 } from '@/lib/api-utils';
@@ -18,6 +21,7 @@ export const prerender = false;
 
 const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
 const RATE_LIMIT_MAX_REQUESTS = 5;
+const MAX_FORM_BODY_BYTES = 32 * 1024;
 async function verifyTurnstileToken(request: Request, token: string): Promise<boolean> {
   const { turnstileSecretKey } = getAarConfiguration();
 
@@ -34,8 +38,7 @@ async function verifyTurnstileToken(request: Request, token: string): Promise<bo
     response: token,
   });
 
-  const requesterKey = getRequesterKey(request);
-  const ip = requesterKey.split(':')[0];
+  const ip = getRequesterIp(request);
   if (ip && ip !== 'unknown') {
     verificationBody.set('remoteip', ip);
   }
@@ -111,7 +114,22 @@ export const POST: APIRoute = async ({ request }) => {
     });
   }
 
-  const requesterKey = `${getRequesterKey(request)}:${(request.headers.get('user-agent') || '').substring(0, 64)}`;
+  if (!hasAcceptableContentLength(request, MAX_FORM_BODY_BYTES)) {
+    return jsonResponse(413, {
+      success: false,
+      error: 'Request body too large.',
+    });
+  }
+
+  const contentType = request.headers.get('content-type') ?? '';
+  if (!contentType.includes('application/x-www-form-urlencoded') && !contentType.includes('multipart/form-data')) {
+    return jsonResponse(415, {
+      success: false,
+      error: 'Unsupported content type.',
+    });
+  }
+
+  const requesterKey = getRequesterKey(request);
   const rateLimit = await checkRateLimit(requesterKey, RATE_LIMIT_CONFIG);
 
   const rateLimitHeaders = {
@@ -139,8 +157,31 @@ export const POST: APIRoute = async ({ request }) => {
 
   let formData: FormData;
   try {
-    formData = await request.formData();
-  } catch {
+    const rawBody = await readBytesWithSizeLimit(request, MAX_FORM_BODY_BYTES);
+    if (rawBody.byteLength === 0) {
+      return jsonResponse(400, {
+        success: false,
+        error: 'Invalid request body.',
+      }, rateLimitHeaders);
+    }
+
+    const bodyBuffer = rawBody.buffer.slice(
+      rawBody.byteOffset,
+      rawBody.byteOffset + rawBody.byteLength,
+    ) as ArrayBuffer;
+    const boundedRequest = new Request(request.url, {
+      method: request.method,
+      headers: request.headers,
+      body: bodyBuffer,
+    });
+    formData = await boundedRequest.formData();
+  } catch (err) {
+    if (err instanceof Error && err.message.includes('maximum size')) {
+      return jsonResponse(413, {
+        success: false,
+        error: 'Request body too large.',
+      }, rateLimitHeaders);
+    }
     return jsonResponse(400, {
       success: false,
       error: 'Invalid request body.',

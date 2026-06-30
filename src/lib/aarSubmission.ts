@@ -135,7 +135,7 @@ function readOptionalNumber(
   const value = Number(raw);
 
   if (!Number.isFinite(value) || value < min || value > max) {
-    return { ok: true };
+    return { ok: false, error: `${key} must be a number between ${min} and ${max}.` };
   }
 
   return { ok: true, value };
@@ -217,6 +217,16 @@ export function validateAarSubmission(
   const individualWeight = readOptionalNumber(formData, 'individualWeight', 0, 500);
   const individualWeightUnit = normalizeText(formData.get('individualWeightUnit')) as 'kg' | 'lbs' | '';
 
+  for (const field of [participantsStarted, participantsCompleted, duration, distance, individualWeight]) {
+    if (!field.ok) {
+      return { success: false, error: field.error };
+    }
+  }
+
+  if (classNumber.length > 80) {
+    return { success: false, error: 'Class number must be 80 characters or fewer.' };
+  }
+
   const payload: AarSubmissionPayload = {
     eventName: sanitizeText(eventName.value),
     location: sanitizeText(location.value),
@@ -234,7 +244,7 @@ export function validateAarSubmission(
     payload.email = sanitizeText(email);
   }
   if (classNumber) {
-    payload.classNumber = classNumber;
+    payload.classNumber = sanitizeText(classNumber);
   }
   if (participantsStarted.ok && participantsStarted.value !== undefined) {
     payload.participantsStarted = participantsStarted.value;

@@ -16,9 +16,11 @@ function safeCompare(a: string, b: string): boolean {
 }
 
 export const GET: APIRoute = async ({ request }) => {
-  const secret = process.env.HEALTH_CHECK_SECRET || '';
-  const isInternal = safeCompare(request.headers.get('x-vercel-protection-key') || '', secret)
-    || safeCompare(request.headers.get('Authorization') || '', `Bearer ${secret}`);
+  const secret = process.env.HEALTH_CHECK_SECRET?.trim() || '';
+  const isInternal = secret.length > 0 && (
+    safeCompare(request.headers.get('x-vercel-protection-key') || '', secret)
+    || safeCompare(request.headers.get('Authorization') || '', `Bearer ${secret}`)
+  );
 
   if (isInternal) {
     const checks: Record<string, { status: string }> = {

@@ -1,6 +1,7 @@
 /// <reference types="vitest" />
 import { sanitizeArticleHtml } from '../src/lib/security';
 import { getAarConfiguration, validateAarSubmission } from '../src/lib/aarSubmission';
+import { sanitizeCspReportPayload } from '../src/lib/cspReport';
 
 function buildValidAarFormData(): FormData {
   const formData = new FormData();
@@ -62,6 +63,18 @@ describe('security helpers', () => {
     expect(validation.error).toContain('Email');
   });
 
+  test('validateAarSubmission rejects invalid optional numeric fields', () => {
+    const formData = buildValidAarFormData();
+    formData.set('distance', '1001');
+
+    const validation = validateAarSubmission(formData);
+
+    expect(validation.success).toBe(false);
+    if (!validation.success) {
+      expect(validation.error).toContain('distance');
+    }
+  });
+
   test('getAarConfiguration stays disabled until webhook and captcha are configured', () => {
     const originalEnv = {
       AAR_PUBLIC_SUBMISSIONS_ENABLED: process.env.AAR_PUBLIC_SUBMISSIONS_ENABLED,
@@ -92,5 +105,21 @@ describe('security helpers', () => {
         }
       }
     }
+  });
+
+  test('sanitizeCspReportPayload keeps only high-level safe metadata', () => {
+    const sanitized = sanitizeCspReportPayload({
+      'csp-report': {
+        'document-uri': 'https://ruckingrevolution.org/privacy?token=secret',
+        'effective-directive': 'script-src-elem',
+        'blocked-uri': 'https://evil.example/script.js?steal=1',
+      },
+    });
+
+    expect(sanitized).toEqual({
+      blockedOrigin: 'https://evil.example',
+      directive: 'script-src-elem',
+      documentPath: '/privacy',
+    });
   });
 });
