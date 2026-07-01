@@ -70,6 +70,34 @@ describe('API remediation gates', () => {
     }
   });
 
+  test('newsletter returns field-level validation for parsed invalid email JSON', async () => {
+    const original = {
+      NEWSLETTER_WEBHOOK_URL: process.env.NEWSLETTER_WEBHOOK_URL,
+      NEWSLETTER_TURNSTILE_SITE_KEY: process.env.NEWSLETTER_TURNSTILE_SITE_KEY,
+      NEWSLETTER_TURNSTILE_SECRET_KEY: process.env.NEWSLETTER_TURNSTILE_SECRET_KEY,
+    };
+
+    try {
+      delete process.env.NEWSLETTER_WEBHOOK_URL;
+      delete process.env.NEWSLETTER_TURNSTILE_SITE_KEY;
+      delete process.env.NEWSLETTER_TURNSTILE_SECRET_KEY;
+
+      const response = await callPost(
+        newsletterPost,
+        jsonRequest('/api/newsletter', { email: 'not-an-email' }, { origin: sameOrigin }),
+      );
+      const body = await response.json();
+
+      expect(response.status).toBe(400);
+      expect(body).toEqual({
+        success: false,
+        error: 'A valid email address is required.',
+      });
+    } finally {
+      restoreEnv(original);
+    }
+  });
+
   test('newsletter sanitizes names and does not log submitted email on success', async () => {
     const original = {
       NEWSLETTER_WEBHOOK_URL: process.env.NEWSLETTER_WEBHOOK_URL,

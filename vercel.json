@@ -9,7 +9,13 @@
     { "source": "/articles/:page(\\d+)", "destination": "/learn/articles/:page", "statusCode": 301 },
     { "source": "/articles/tag/:tag", "destination": "/learn/articles/tag/:tag", "statusCode": 301 },
     { "source": "/articles/tag/:tag/:page", "destination": "/learn/articles/tag/:tag/:page", "statusCode": 301 },
-    { "source": "/lead/ruck-clubs-on-social-media", "destination": "/lead/ruck-clubs/social-media", "statusCode": 301 }
+    { "source": "/lead/ruck-clubs-on-social-media", "destination": "/lead/ruck-clubs/social-media", "statusCode": 301 },
+    { "source": "/", "destination": "/maintenance.html", "statusCode": 307 },
+    {
+      "source": "/:path((?!maintenance\\.html$|api/|styles/|scripts/|images/|assets/|ruckrev-brand-logo-navy-r\\.png$|favicon\\.svg$|favicon\\.png$|apple-touch-icon\\.png$|robots\\.txt$|sitemap-index\\.xml$|sitemap-0\\.xml$|privacy/?$|terms/?$|contact/?$|settings/?$).*)",
+      "destination": "/maintenance.html",
+      "statusCode": 307
+    }
   ],
 
   "headers": [
@@ -68,6 +74,23 @@
         {
           "key": "X-Robots-Tag",
           "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/maintenance.html",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store, no-cache, must-revalidate, proxy-revalidate"
+        },
+        {
+          "key": "Pragma",
+          "value": "no-cache"
         }
       ]
     },

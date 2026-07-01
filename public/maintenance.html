@@ -3,16 +3,97 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Site Under Maintenance</title>
+  <meta name="robots" content="noindex,nofollow">
+  <title>Rucking Revolution is being rebuilt for launch</title>
+  <meta name="description" content="Rucking Revolution is being rebuilt for launch with practical rucking resources, beginner-friendly guides, and training tools.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/styles/maintenance.css">
 </head>
 <body>
-  <div class="container">
-    <h1>Currently undergoing maintenance</h1>
-    <p>
-      We are making updates to improve the site and add new resources. Please check back soon. Questions can be sent to
-      <a href="mailto:info@ruckingrevolution.org">info@ruckingrevolution.org</a>.
-    </p>
-  </div>
+  <main class="launch-page" id="main-content">
+    <section class="launch-shell" aria-labelledby="launch-title">
+      <div class="launch-copy">
+        <a class="brand" href="/maintenance.html" aria-label="Rucking Revolution coming soon">
+          <img src="/ruckrev-brand-logo-navy-r.png" alt="" width="72" height="72">
+          <span>Rucking Revolution</span>
+        </a>
+
+        <h1 id="launch-title">Rucking Revolution is being rebuilt for launch.</h1>
+        <p class="intro">
+          The main site is temporarily paused while the launch version is prepared with practical rucking resources and digital tools.
+        </p>
+
+        <ul class="launch-list" aria-label="What is coming">
+          <li>Beginner-friendly rucking guides.</li>
+          <li>Training notes, tools, and practical field resources.</li>
+          <li>Early updates when the first digital resources go live.</li>
+        </ul>
+
+        <div class="direct-contact" aria-label="Direct contact">
+          <span>Questions:</span>
+          <a href="mailto:info@ruckingrevolution.org">info@ruckingrevolution.org</a>
+        </div>
+      </div>
+
+      <aside class="signup-panel" aria-labelledby="signup-title">
+        <h2 id="signup-title">Get launch and resource updates</h2>
+        <p>
+          Join the email list for practical launch notes. No product date is being announced yet.
+        </p>
+
+        <form
+          class="launch-form"
+          data-launch-newsletter-form
+          action="mailto:info@ruckingrevolution.org?subject=Rucking%20Revolution%20launch%20updates"
+          method="post"
+          enctype="text/plain"
+          novalidate
+        >
+          <div class="hp-field" aria-hidden="true">
+            <label for="launch-website">Website</label>
+            <input id="launch-website" name="website" type="text" tabindex="-1" autocomplete="off">
+          </div>
+
+          <label for="launch-email">Email address</label>
+          <div class="form-row">
+            <input
+              id="launch-email"
+              name="email"
+              type="email"
+              inputmode="email"
+              autocomplete="email"
+              placeholder="you@example.com"
+              required
+            >
+            <button type="submit" data-default-label="Join updates">Join updates</button>
+          </div>
+
+          <p class="form-status" data-launch-newsletter-status aria-live="polite"></p>
+
+          <p class="consent">
+            By signing up, you agree to receive launch and resource updates from Rucking Revolution.
+            You can unsubscribe at any time. Read the <a href="/privacy">privacy policy</a>.
+          </p>
+
+          <noscript>
+            <p class="noscript-note">
+              JavaScript is needed for the signup form. You can also email
+              <a href="mailto:info@ruckingrevolution.org">info@ruckingrevolution.org</a>.
+            </p>
+          </noscript>
+        </form>
+
+        <nav class="support-links" aria-label="Support links">
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
+          <a href="/contact">Contact</a>
+          <a href="https://instagram.com/ruckingrevolution" rel="noopener noreferrer">Instagram</a>
+        </nav>
+      </aside>
+    </section>
+  </main>
+  <script src="/scripts/launch-newsletter.js" defer></script>
 </body>
 </html>
