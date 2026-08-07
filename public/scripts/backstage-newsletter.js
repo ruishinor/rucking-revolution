@@ -24,8 +24,9 @@ function initBackstageNewsletter() {
   const candidates = parseJsonScript('newsletter-candidates');
   const initialDraft = parseJsonScript('newsletter-initial-draft');
   const sectionDefaults = parseJsonScript('newsletter-section-defaults');
+  const productCtaTargets = parseJsonScript('newsletter-product-cta-targets');
 
-  if (!Array.isArray(candidates) || !initialDraft || !Array.isArray(sectionDefaults)) {
+  if (!Array.isArray(candidates) || !initialDraft || !Array.isArray(sectionDefaults) || !Array.isArray(productCtaTargets)) {
     return;
   }
 
@@ -52,6 +53,24 @@ function initBackstageNewsletter() {
       return href;
     }
     return `https://ruckingrevolution.org${href.startsWith('/') ? href : `/${href}`}`;
+  }
+
+  function internalSitePath(href) {
+    try {
+      const target = new URL(href, 'https://ruckingrevolution.org');
+      if (target.protocol !== 'https:' || target.hostname !== 'ruckingrevolution.org') {
+        return null;
+      }
+      return target.pathname.replace(/\/+$/, '') || '/';
+    } catch {
+      return null;
+    }
+  }
+
+  function isCtaEligible() {
+    const ctaPath = internalSitePath(draft.cta.href);
+    const productTarget = productCtaTargets.find((target) => internalSitePath(target.href) === ctaPath);
+    return !productTarget || productTarget.eligible;
   }
 
   function storageKey(weekOf = draft.weekOf) {
@@ -204,7 +223,9 @@ function initBackstageNewsletter() {
       }
       lines.push('');
     }
-    lines.push(`[${draft.cta.label}](${draft.cta.href})`);
+    if (isCtaEligible()) {
+      lines.push(`[${draft.cta.label}](${draft.cta.href})`);
+    }
     return lines.join('\n').trim();
   }
 
@@ -223,7 +244,9 @@ function initBackstageNewsletter() {
       }
       lines.push('');
     }
-    lines.push(`${draft.cta.label}: ${absoluteHref(draft.cta.href)}`);
+    if (isCtaEligible()) {
+      lines.push(`${draft.cta.label}: ${absoluteHref(draft.cta.href)}`);
+    }
     return lines.join('\n').trim();
   }
 
@@ -242,7 +265,10 @@ function initBackstageNewsletter() {
       })
       .join('');
 
-    return `<article><p><strong>${escapeHtml(draft.preheader)}</strong></p><h1>${escapeHtml(draft.subject)}</h1><p>${escapeHtml(draft.intro)}</p>${sections}<p><a href="${escapeHtml(absoluteHref(draft.cta.href))}">${escapeHtml(draft.cta.label)}</a></p></article>`;
+    const cta = isCtaEligible()
+      ? `<p><a href="${escapeHtml(absoluteHref(draft.cta.href))}">${escapeHtml(draft.cta.label)}</a></p>`
+      : '';
+    return `<article><p><strong>${escapeHtml(draft.preheader)}</strong></p><h1>${escapeHtml(draft.subject)}</h1><p>${escapeHtml(draft.intro)}</p>${sections}${cta}</article>`;
   }
 
   function renderPreviewAndExports() {

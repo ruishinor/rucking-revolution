@@ -56,6 +56,11 @@ export interface NewsletterSourceData {
   fieldNotes: FieldNote[];
 }
 
+export interface NewsletterProductCtaTarget {
+  href: string;
+  eligible: boolean;
+}
+
 const sourceLabels: Record<NewsletterCandidateSource, string> = {
   article: 'Article',
   workout: 'Workout',
@@ -95,6 +100,34 @@ export function getCurrentWeekStart(date = new Date()): string {
 
 export function isPublishedProduct(product: Product): boolean {
   return product.published !== false && product.id !== 'coming-soon' && product.purchaseLink !== '#';
+}
+
+export function buildNewsletterProductCtaTargets(products: Product[]): NewsletterProductCtaTarget[] {
+  return products.map((product) => ({
+    href: `/library/${product.id}`,
+    eligible: isPublishedProduct(product),
+  }));
+}
+
+function internalSitePath(href: string): string | null {
+  try {
+    const target = new URL(href, 'https://ruckingrevolution.org');
+    if (target.protocol !== 'https:' || target.hostname !== 'ruckingrevolution.org') {
+      return null;
+    }
+    return target.pathname.replace(/\/+$/, '') || '/';
+  } catch {
+    return null;
+  }
+}
+
+export function isNewsletterCtaEligible(
+  cta: NewsletterDraft['cta'],
+  productTargets: NewsletterProductCtaTarget[],
+): boolean {
+  const ctaPath = internalSitePath(cta.href);
+  const productTarget = productTargets.find((target) => internalSitePath(target.href) === ctaPath);
+  return !productTarget || productTarget.eligible;
 }
 
 export function buildNewsletterCandidates(data: NewsletterSourceData): NewsletterCandidate[] {
@@ -213,6 +246,7 @@ function getSectionItems(section: NewsletterDraftSection, candidates: Newsletter
 export function renderNewsletterMarkdown(
   draft: NewsletterDraft,
   candidates: NewsletterCandidate[],
+  productTargets: NewsletterProductCtaTarget[],
 ): string {
   const lines = [
     `Subject: ${draft.subject}`,
@@ -236,13 +270,16 @@ export function renderNewsletterMarkdown(
     lines.push('');
   }
 
-  lines.push(`[${draft.cta.label}](${draft.cta.href})`);
+  if (isNewsletterCtaEligible(draft.cta, productTargets)) {
+    lines.push(`[${draft.cta.label}](${draft.cta.href})`);
+  }
   return lines.join('\n').trim();
 }
 
 export function renderNewsletterPlainText(
   draft: NewsletterDraft,
   candidates: NewsletterCandidate[],
+  productTargets: NewsletterProductCtaTarget[],
 ): string {
   const lines = [draft.subject, draft.preheader, '', draft.intro, ''];
 
@@ -259,13 +296,16 @@ export function renderNewsletterPlainText(
     lines.push('');
   }
 
-  lines.push(`${draft.cta.label}: ${absoluteSiteHref(draft.cta.href)}`);
+  if (isNewsletterCtaEligible(draft.cta, productTargets)) {
+    lines.push(`${draft.cta.label}: ${absoluteSiteHref(draft.cta.href)}`);
+  }
   return lines.join('\n').trim();
 }
 
 export function renderNewsletterHtml(
   draft: NewsletterDraft,
   candidates: NewsletterCandidate[],
+  productTargets: NewsletterProductCtaTarget[],
 ): string {
   const sections = draft.sections
     .map((section) => {
@@ -289,7 +329,9 @@ export function renderNewsletterHtml(
     `<h1>${escapeHtml(draft.subject)}</h1>`,
     `<p>${escapeHtml(draft.intro)}</p>`,
     sections,
-    `<p><a href="${escapeHtml(absoluteSiteHref(draft.cta.href))}">${escapeHtml(draft.cta.label)}</a></p>`,
+    isNewsletterCtaEligible(draft.cta, productTargets)
+      ? `<p><a href="${escapeHtml(absoluteSiteHref(draft.cta.href))}">${escapeHtml(draft.cta.label)}</a></p>`
+      : '',
     '</article>',
   ].join('');
 }

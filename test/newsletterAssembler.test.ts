@@ -1,5 +1,6 @@
 /// <reference types="vitest" />
 import {
+  buildNewsletterProductCtaTargets,
   buildNewsletterCandidates,
   createDefaultNewsletterDraft,
   renderNewsletterHtml,
@@ -16,6 +17,8 @@ import { products } from '../src/data/products';
 import { workouts } from '../src/data/workouts';
 
 describe('newsletter assembler', () => {
+  const productCtaTargets = buildNewsletterProductCtaTargets(products);
+
   test('normalizes content sources and only includes approved AARs and published products', () => {
     const candidates = buildNewsletterCandidates({
       articles,
@@ -26,7 +29,7 @@ describe('newsletter assembler', () => {
       fieldNotes,
     });
 
-    expect(candidates.some((candidate) => candidate.id === 'product:ruck-your-way-out')).toBe(true);
+    expect(candidates.some((candidate) => candidate.id === 'product:ruck-your-way-out')).toBe(false);
     expect(candidates.some((candidate) => candidate.id === 'product:coming-soon')).toBe(false);
     expect(candidates.some((candidate) => candidate.id === 'product:your-first-ruck')).toBe(false);
     expect(candidates.filter((candidate) => candidate.source === 'aar').length).toBe(
@@ -34,7 +37,7 @@ describe('newsletter assembler', () => {
     );
   });
 
-  test('renders markdown, plain text, and html exports with the launch CTA', () => {
+  test('omits unpublished Product content from markdown, plain text, and html exports', () => {
     const candidates = buildNewsletterCandidates({
       articles,
       workouts,
@@ -44,10 +47,54 @@ describe('newsletter assembler', () => {
       fieldNotes,
     });
     const draft = createDefaultNewsletterDraft(candidates, '2026-05-18');
+    const markdown = renderNewsletterMarkdown(draft, candidates, productCtaTargets);
+    const plainText = renderNewsletterPlainText(draft, candidates, productCtaTargets);
+    const html = renderNewsletterHtml(draft, candidates, productCtaTargets);
 
-    expect(renderNewsletterMarkdown(draft, candidates)).toContain('Start Your 12-Week Ruck');
-    expect(renderNewsletterPlainText(draft, candidates)).toContain('https://ruckingrevolution.org/library/ruck-your-way-out');
-    expect(renderNewsletterHtml(draft, candidates)).toContain('Start Your 12-Week Ruck');
+    for (const output of [markdown, plainText, html]) {
+      expect(output).not.toContain('Ruck Your Way Out');
+      expect(output).not.toContain('/library/ruck-your-way-out');
+    }
+  });
+
+  test('suppresses a persisted draft CTA targeting an unpublished Product', () => {
+    const draft = createDefaultNewsletterDraft([], '2026-05-18');
+    draft.cta = {
+      label: 'Start Your 12-Week Ruck',
+      href: '/library/ruck-your-way-out',
+    };
+
+    const outputs = [
+      renderNewsletterMarkdown(draft, [], productCtaTargets),
+      renderNewsletterPlainText(draft, [], productCtaTargets),
+      renderNewsletterHtml(draft, [], productCtaTargets),
+    ];
+
+    for (const output of outputs) {
+      expect(output).not.toContain(draft.cta.label);
+      expect(output).not.toContain(draft.cta.href);
+    }
+  });
+
+  test('keeps a non-Product manual CTA renderable', () => {
+    const draft = createDefaultNewsletterDraft([], '2026-05-18');
+    draft.cta = { label: 'Read the field notes', href: '/field-notes' };
+
+    expect(renderNewsletterMarkdown(draft, [], productCtaTargets)).toContain('[Read the field notes](/field-notes)');
+    expect(renderNewsletterPlainText(draft, [], productCtaTargets)).toContain('Read the field notes: https://ruckingrevolution.org/field-notes');
+    expect(renderNewsletterHtml(draft, [], productCtaTargets)).toContain('>Read the field notes</a>');
+  });
+
+  test('renders a Product CTA when that Product is published', () => {
+    const publishedProducts = products.map((product) =>
+      product.id === 'ruck-your-way-out' ? { ...product, published: true } : product,
+    );
+    const publishedTargets = buildNewsletterProductCtaTargets(publishedProducts);
+    const draft = createDefaultNewsletterDraft([], '2026-05-18');
+
+    expect(renderNewsletterMarkdown(draft, [], publishedTargets)).toContain(draft.cta.href);
+    expect(renderNewsletterPlainText(draft, [], publishedTargets)).toContain(draft.cta.href);
+    expect(renderNewsletterHtml(draft, [], publishedTargets)).toContain(draft.cta.href);
   });
 
   test('escapes html in candidate and draft content', () => {
@@ -65,11 +112,11 @@ describe('newsletter assembler', () => {
       preheader: 'Preview',
       intro: 'Intro <script>alert(1)</script>',
       sections: [{ key: 'lead', heading: 'Lead', itemIds: [candidate.id] }],
-      cta: { label: 'Read <now>', href: '/library/ruck-your-way-out' },
+      cta: { label: 'Read <now>', href: '/learn/articles/bad' },
       status: 'draft',
     };
 
-    const html = renderNewsletterHtml(draft, [candidate]);
+    const html = renderNewsletterHtml(draft, [candidate], productCtaTargets);
 
     expect(html).not.toContain('<script>');
     expect(html).not.toContain('<img');

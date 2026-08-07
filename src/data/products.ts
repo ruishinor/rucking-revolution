@@ -75,7 +75,7 @@ export const products: Product[] = [
         'How to find or start a welcoming ruck club',
         'Practical safety, load, and gear guidance for beginners'
       ],
-      published: true
+      published: false
     },
    // Lead Book - Your First Ruck (not yet connected to checkout files)
    {

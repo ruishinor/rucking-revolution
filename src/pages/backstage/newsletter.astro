@@ -12,6 +12,7 @@ import { newsletterSectionDefaults } from '@/data/newsletter';
 import { products } from '@/data/products';
 import { workouts } from '@/data/workouts';
 import {
+  buildNewsletterProductCtaTargets,
   buildNewsletterCandidates,
   createDefaultNewsletterDraft,
   renderNewsletterHtml,
@@ -73,10 +74,11 @@ const candidates = buildNewsletterCandidates({
   fieldNotes,
 });
 const initialDraft = createDefaultNewsletterDraft(candidates);
+const productCtaTargets = buildNewsletterProductCtaTargets(products);
 const initialExports = {
-  markdown: renderNewsletterMarkdown(initialDraft, candidates),
-  plain: renderNewsletterPlainText(initialDraft, candidates),
-  html: renderNewsletterHtml(initialDraft, candidates),
+  markdown: renderNewsletterMarkdown(initialDraft, candidates, productCtaTargets),
+  plain: renderNewsletterPlainText(initialDraft, candidates, productCtaTargets),
+  html: renderNewsletterHtml(initialDraft, candidates, productCtaTargets),
 };
 ---
 
@@ -199,4 +201,5 @@ const initialExports = {
 <script is:inline type="application/json" id="newsletter-candidates" set:html={JSON.stringify(candidates)}></script>
 <script is:inline type="application/json" id="newsletter-initial-draft" set:html={JSON.stringify(initialDraft)}></script>
 <script is:inline type="application/json" id="newsletter-section-defaults" set:html={JSON.stringify(newsletterSectionDefaults)}></script>
+<script is:inline type="application/json" id="newsletter-product-cta-targets" set:html={JSON.stringify(productCtaTargets)}></script>
 <script is:inline type="module" src="/scripts/backstage-newsletter.js"></script>
