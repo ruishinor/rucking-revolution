@@ -1,8 +1,11 @@
 import { readFile, access, readdir, stat } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { JSDOM } from 'jsdom';
 
 const distRoot = path.resolve('dist/client');
+const workoutRuntimeReference = '/scripts/wow-generator-v9.js';
+const workoutRuntimeSourcePath = 'public/scripts/wow-generator-v9.js';
 const allowedInlineScriptTypes = new Set(['application/ld+json', 'application/json']);
 const bannedPatterns = [
   { name: 'legacy button class', pattern: /\bbtn-military\b/ },
@@ -102,6 +105,94 @@ async function verifyCssReferences(cssAssetPaths) {
       await ensureAssetExists(assetPath);
     }
   }
+}
+
+function matchesVercelIgnoreRule(relativePath, rawRule) {
+  let rule = rawRule.trim();
+  if (!rule || rule.startsWith('#')) {
+    return false;
+  }
+
+  if (rule.startsWith('!')) {
+    rule = rule.slice(1);
+  }
+  if (rule.startsWith('/')) {
+    rule = rule.slice(1);
+  }
+  if (rule.endsWith('/')) {
+    rule = rule.slice(0, -1);
+  }
+
+  if (!rule) {
+    return false;
+  }
+
+  const matchesGlob = (candidate) => {
+    const expression = candidate
+      .replace(/[.+^${}()|[\]\\]/g, '\\$&')
+      .replace(/\*\*/g, '\0')
+      .replace(/\*/g, '[^/]*')
+      .replace(/\?/g, '[^/]')
+      .replace(/\0/g, '.*');
+    return new RegExp(`^${expression}$`).test(relativePath);
+  };
+
+  const candidates = [rule, `${rule}/**`];
+  if (!rule.includes('/')) {
+    candidates.push(`**/${rule}`, `**/${rule}/**`);
+  }
+
+  return candidates.some(matchesGlob);
+}
+
+function isExcludedByVercelIgnore(relativePath, source) {
+  let excluded = false;
+
+  for (const rawRule of source.split(/\r?\n/)) {
+    if (!matchesVercelIgnoreRule(relativePath, rawRule)) {
+      continue;
+    }
+    excluded = !rawRule.trim().startsWith('!');
+  }
+
+  return excluded;
+}
+
+function sha256(source) {
+  return createHash('sha256').update(source).digest('hex');
+}
+
+async function verifyWorkoutGeneratorRuntime() {
+  const componentSource = await readFile(path.resolve('src/components/WorkoutGenerator.astro'), 'utf8');
+  if (!componentSource.includes(`src="${workoutRuntimeReference}"`)) {
+    throw new Error(`Workout generator no longer references ${workoutRuntimeReference}`);
+  }
+
+  await access(path.resolve(workoutRuntimeSourcePath));
+
+  const vercelIgnoreSource = await readFile(path.resolve('.vercelignore'), 'utf8');
+  if (isExcludedByVercelIgnore(workoutRuntimeSourcePath, vercelIgnoreSource)) {
+    throw new Error(`Vercel source packaging excludes required runtime: ${workoutRuntimeSourcePath}`);
+  }
+
+  const workoutHtmlPath = path.join(distRoot, 'train', 'workouts', 'index.html');
+  const workoutHtml = new JSDOM(await readFile(workoutHtmlPath, 'utf8'));
+  const runtimeScript = workoutHtml.window.document.querySelector(`script[src="${workoutRuntimeReference}"]`);
+  if (!runtimeScript) {
+    throw new Error(`Built workout page does not reference ${workoutRuntimeReference}`);
+  }
+
+  const builtAssetPath = path.join(distRoot, workoutRuntimeReference.slice(1));
+  const [sourceAsset, builtAsset] = await Promise.all([
+    readFile(path.resolve(workoutRuntimeSourcePath)),
+    readFile(builtAssetPath),
+  ]);
+
+  if (sha256(sourceAsset) !== sha256(builtAsset)) {
+    throw new Error(`Built workout runtime differs from ${workoutRuntimeSourcePath}`);
+  }
+
+  console.log(`Workout runtime verified: ${workoutRuntimeReference}`);
 }
 
 function collectAttributeUrls(document, selectors) {
@@ -207,6 +298,7 @@ async function run() {
   }
 
   await verifyCssReferences(cssAssetPaths);
+  await verifyWorkoutGeneratorRuntime();
   console.log(`Static verification passed for ${htmlFiles.length} HTML files.`);
 }
 
