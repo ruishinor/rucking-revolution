@@ -22,7 +22,7 @@
   font-size: clamp(3rem, 10vw, 5.5rem);
   line-height: 0.95;
   letter-spacing: -0.055em;
-  color: var(--rr-color-secondary);
+  color: var(--rr-color-foreground);
   margin: 0 0 1.5rem 0;
 }
 

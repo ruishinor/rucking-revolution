@@ -6,6 +6,7 @@ html[data-theme="classic"] {
   --rr-color-primary: #8a1e1e;
   --rr-color-primary-dark: #651515;
   --rr-color-secondary: #11161a;
+  --rr-color-heading-hover: #8a1e1e;
   --rr-color-accent: #a23312;
   --rr-color-forest: #32443c;
   --rr-color-steel: #667684;
@@ -66,6 +67,7 @@ html[data-theme="light"] {
   --rr-color-primary: #9a4332;
   --rr-color-primary-dark: #7a3226;
   --rr-color-secondary: #1f2a2f;
+  --rr-color-heading-hover: #9a4332;
   --rr-color-accent: #9a3814;
   --rr-color-forest: #4f6758;
   --rr-color-steel: #70818a;
@@ -107,6 +109,7 @@ html[data-theme="dark"] {
   --rr-color-primary: #b95648;
   --rr-color-primary-dark: #974237;
   --rr-color-secondary: #0f1418;
+  --rr-color-heading-hover: #edf1f3;
   --rr-color-accent: #9b3718;
   --rr-color-forest: #476256;
   --rr-color-steel: #7d8f9a;

@@ -179,7 +179,7 @@ const pillars = [
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="section-header mb-10">
         <span class="section-marker">///</span>
-        <h2 class="text-2xl md:text-3xl font-heading text-secondary">SELECT YOUR PATH</h2>
+        <h2 class="text-2xl md:text-3xl font-heading text-foreground">SELECT YOUR PATH</h2>
       </div>
       <div class="grid md:grid-cols-3 gap-6">
         {pillars.map((pillar) => (
@@ -188,7 +188,7 @@ const pillars = [
             class="card-notch p-8 group focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary"
           >
             <span class="label-mono block mb-2">{pillar.label}</span>
-            <h3 class="text-4xl font-heading text-secondary mb-4 group-hover:text-primary group-focus:text-primary transition-colors">{pillar.title}</h3>
+            <h3 class="text-4xl font-heading text-foreground mb-4 group-hover:text-primary group-focus:text-primary transition-colors">{pillar.title}</h3>
             <p class="text-muted-foreground text-sm leading-relaxed">{pillar.description}</p>
             <div class="mt-6 text-primary opacity-0 group-hover:opacity-100 group-focus:opacity-100 transition-opacity flex items-center gap-2">
               <span class="text-sm font-heading tracking-wider">ENTER</span>
@@ -216,7 +216,7 @@ const pillars = [
                   {new Date(featuredArticle.date).toLocaleDateString('en-US', { year: 'numeric', month: '2-digit', day: '2-digit' })}
                 </time>
               </div>
-              <h3 id="featured-article-title" class="text-3xl md:text-4xl font-heading text-secondary mb-4 leading-tight">
+              <h3 id="featured-article-title" class="text-3xl md:text-4xl font-heading text-foreground mb-4 leading-tight">
                 {featuredArticle.title}
               </h3>
               <p class="text-muted-foreground text-lg leading-relaxed font-serif mb-6">
@@ -243,7 +243,7 @@ const pillars = [
           <div class="mt-10 pt-8 border-t border-border">
             <div class="section-header mb-6">
               <span class="section-marker">///</span>
-              <h2 class="text-xl md:text-2xl font-heading text-secondary">DIGITAL LIBRARY</h2>
+              <h2 class="text-xl md:text-2xl font-heading text-foreground">DIGITAL LIBRARY</h2>
             </div>
             {publishedProducts.length > 0 ? (
               <div class="grid sm:grid-cols-2 gap-4">
@@ -363,7 +363,7 @@ const pillars = [
       <div class="grid md:grid-cols-2 gap-8 items-center">
         <div>
           <span class="section-marker block mb-4">///</span>
-          <h2 class="text-3xl md:text-4xl font-heading text-secondary mb-4">RED RUCKER</h2>
+          <h2 class="text-3xl md:text-4xl font-heading text-foreground mb-4">RED RUCKER</h2>
           <p class="text-muted-foreground text-lg leading-relaxed font-serif mb-6">
             Follow the adventures and lessons of Red Rucker as he navigates the challenges of rucking leadership and community building.
           </p>

@@ -17,6 +17,7 @@
   --color-primary: var(--rr-color-primary);
   --color-primary-dark: var(--rr-color-primary-dark);
   --color-secondary: var(--rr-color-secondary);
+  --color-heading-hover: var(--rr-color-heading-hover);
   --color-accent: var(--rr-color-accent);
   --color-background: var(--rr-color-background);
   --color-surface: var(--rr-color-surface);

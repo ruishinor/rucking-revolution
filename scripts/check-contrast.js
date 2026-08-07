@@ -107,6 +107,8 @@ function run() {
     { name: 'background/foreground', bg: 'rr-color-background', fg: 'rr-color-foreground', min: 4.5 },
     { name: 'surface/foreground', bg: 'rr-color-surface', fg: 'rr-color-foreground', min: 4.5 },
     { name: 'panel/foreground', bg: 'rr-color-panel', fg: 'rr-color-foreground', min: 4.5 },
+    { name: 'background/heading-hover', bg: 'rr-color-background', fg: 'rr-color-heading-hover', min: 4.5 },
+    { name: 'surface/heading-hover', bg: 'rr-color-surface', fg: 'rr-color-heading-hover', min: 4.5 },
     { name: 'header/header-foreground', bg: 'rr-color-header-bg', fg: 'rr-color-header-foreground', min: 4.5 },
     { name: 'header/header-muted', bg: 'rr-color-header-bg', fg: 'rr-color-header-muted', min: 4.5 },
     { name: 'dialog/dialog-foreground', bg: 'rr-color-dialog-bg', fg: 'rr-color-dialog-foreground', min: 4.5 },
