@@ -39,27 +39,27 @@ const difficultyColors: Record<string, string> = {
           <span class="label-mono">{workout.load} KG</span>
           <span class="label-mono">{workout.distance} KM</span>
         </div>
-        <h1 class="text-4xl font-heading text-secondary mb-4">{workout.title.toUpperCase()}</h1>
+        <h1 class="text-4xl font-heading text-foreground mb-4">{workout.title.toUpperCase()}</h1>
         <p class="text-lg font-serif text-muted-foreground">{workout.description}</p>
       </header>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         <div class="bg-panel p-4 rounded-lg">
           <h3 class="label-mono mb-1">DURATION</h3>
-          <p class="text-2xl font-heading text-secondary">{workout.duration} min</p>
+          <p class="text-2xl font-heading text-foreground">{workout.duration} min</p>
         </div>
         <div class="bg-panel p-4 rounded-lg">
           <h3 class="label-mono mb-1">DISTANCE</h3>
-          <p class="text-2xl font-heading text-secondary">{workout.distance} km</p>
+          <p class="text-2xl font-heading text-foreground">{workout.distance} km</p>
         </div>
         <div class="bg-panel p-4 rounded-lg">
           <h3 class="label-mono mb-1">LOAD</h3>
-          <p class="text-2xl font-heading text-secondary">{workout.load} kg</p>
+          <p class="text-2xl font-heading text-foreground">{workout.load} kg</p>
         </div>
       </div>
 
       <section class="mb-8">
-        <h2 class="text-2xl font-heading text-secondary mb-4 bg-[#8a1e1e] text-white px-3 py-2 rounded">TERRAIN</h2>
+        <h2 class="text-2xl font-heading mb-4 bg-[#8a1e1e] text-white px-3 py-2 rounded">TERRAIN</h2>
         <div class="flex flex-wrap gap-2 mt-2">
           {workout.terrain.map((t) => (
             <span class="stamp stamp-primary">{t}</span>
@@ -68,7 +68,7 @@ const difficultyColors: Record<string, string> = {
       </section>
 
       <section class="mb-8">
-        <h2 class="text-2xl font-heading text-secondary mb-4 bg-[#8a1e1e] text-white px-3 py-2 rounded">OBJECTIVES</h2>
+        <h2 class="text-2xl font-heading mb-4 bg-[#8a1e1e] text-white px-3 py-2 rounded">OBJECTIVES</h2>
         <ul class="list-disc list-inside space-y-2 text-muted-foreground mt-2">
           {workout.objectives.map((objective) => (
             <li>{objective}</li>
@@ -77,7 +77,7 @@ const difficultyColors: Record<string, string> = {
       </section>
 
       <section class="mb-8">
-        <h2 class="text-2xl font-heading text-secondary mb-4 bg-[#8a1e1e] text-white px-3 py-2 rounded">EQUIPMENT</h2>
+        <h2 class="text-2xl font-heading mb-4 bg-[#8a1e1e] text-white px-3 py-2 rounded">EQUIPMENT</h2>
         <ul class="list-disc list-inside space-y-2 text-muted-foreground mt-2">
           {workout.equipment.map((item) => (
             <li>{item}</li>
@@ -87,7 +87,7 @@ const difficultyColors: Record<string, string> = {
 
       {workout.notes && (
         <section class="mb-8 bg-panel p-6 rounded-lg">
-          <h2 class="text-2xl font-heading text-secondary mb-4 bg-[#8a1e1e] text-white px-3 py-2 rounded">NOTES</h2>
+          <h2 class="text-2xl font-heading mb-4 bg-[#8a1e1e] text-white px-3 py-2 rounded">NOTES</h2>
           <p class="text-muted-foreground mt-2">{workout.notes}</p>
         </section>
       )}
@@ -112,7 +112,7 @@ const difficultyColors: Record<string, string> = {
 
       <!-- Share Buttons -->
       <section class="mb-8 bg-muted-50 rounded-lg p-6">
-        <h2 class="font-heading text-secondary mb-4 bg-[#8a1e1e] text-white px-3 py-2 rounded">SHARE THIS WORKOUT</h2>
+        <h2 class="font-heading mb-4 bg-[#8a1e1e] text-white px-3 py-2 rounded">SHARE THIS WORKOUT</h2>
         <ShareButtons url={`${site.baseUrl}/train/workouts/${workout.slug}`} title={workout.title} />
       </section>
     </div>

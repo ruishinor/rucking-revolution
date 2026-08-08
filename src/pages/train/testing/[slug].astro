@@ -30,13 +30,13 @@ const structuredData = {
   <div class="max-w-4xl mx-auto px-4 py-12">
     <div class="mb-6">
       <span class="label-mono">TEST OVERVIEW</span>
-      <h1 class="text-3xl font-heading text-secondary mt-2">{test.title}</h1>
+      <h1 class="text-3xl font-heading text-foreground mt-2">{test.title}</h1>
       <p class="text-muted-foreground mt-3">{test.overview}</p>
     </div>
 
     <!-- Test Components -->
     <section class="mb-8">
-      <h2 class="text-2xl font-heading text-secondary mb-4 bg-[#8a1e1e] text-white px-3 py-2 rounded">TEST COMPONENTS</h2>
+      <h2 class="text-2xl font-heading mb-4 bg-[#8a1e1e] text-white px-3 py-2 rounded">TEST COMPONENTS</h2>
       <div class="bg-panel p-6 rounded-lg">
         <p class="text-muted-foreground mb-4">
           This test consists of the following components that measure different aspects of physical readiness:
@@ -51,7 +51,7 @@ const structuredData = {
 
     {test.standards && (
       <section class="mb-8">
-        <h2 class="text-2xl font-heading text-secondary mb-4 bg-[#8a1e1e] text-white px-3 py-2 rounded">STANDARDS</h2>
+        <h2 class="text-2xl font-heading mb-4 bg-[#8a1e1e] text-white px-3 py-2 rounded">STANDARDS</h2>
         <ul class="list-disc pl-6 text-sm text-muted-foreground space-y-2">
           {test.standards.map(s => (<li>{s}</li>))}
         </ul>
@@ -61,7 +61,7 @@ const structuredData = {
     <!-- Suggested Practice Routines -->
     {test.practiceRoutines && (
       <section class="mb-8">
-        <h2 class="text-2xl font-heading text-secondary mb-4 bg-[#8a1e1e] text-white px-3 py-2 rounded">SUGGESTED PRACTICE ROUTINES</h2>
+        <h2 class="text-2xl font-heading mb-4 bg-[#8a1e1e] text-white px-3 py-2 rounded">SUGGESTED PRACTICE ROUTINES</h2>
         <div class="space-y-4">
           {test.practiceRoutines.map((routine, idx) => (
             <div class="bg-panel p-6 rounded-lg">
@@ -78,7 +78,7 @@ const structuredData = {
 
     {test.milestones && (
       <section class="mb-8">
-        <h2 class="text-2xl font-heading text-secondary mb-4 bg-[#8a1e1e] text-white px-3 py-2 rounded">MILESTONES</h2>
+        <h2 class="text-2xl font-heading mb-4 bg-[#8a1e1e] text-white px-3 py-2 rounded">MILESTONES</h2>
         <ul class="list-disc pl-6 text-sm text-muted-foreground space-y-2">
           {test.milestones.map(m => (<li>{m}</li>))}
         </ul>
@@ -87,7 +87,7 @@ const structuredData = {
 
     <!-- Adapting Ruck Training -->
     <section class="mb-8">
-      <h2 class="text-2xl font-heading text-secondary mb-4 bg-[#8a1e1e] text-white px-3 py-2 rounded">ADAPTING RUCK TRAINING</h2>
+      <h2 class="text-2xl font-heading mb-4 bg-[#8a1e1e] text-white px-3 py-2 rounded">ADAPTING RUCK TRAINING</h2>
       <div class="bg-panel p-6 rounded-lg">
         <p class="text-muted-foreground mb-4">
           To meet the standards of {test.title}, adapt your ruck training as follows:

@@ -9,7 +9,7 @@ import { site } from '@/data/site';
   <div class="max-w-6xl mx-auto px-4 py-12">
     <div class="mb-8">
       <span class="section-marker">///</span>
-      <h1 class="text-3xl font-heading text-secondary">RECOMMENDED READING</h1>
+      <h1 class="text-3xl font-heading text-foreground">RECOMMENDED READING</h1>
       <p class="text-muted-foreground mt-3">Curated books to deepen your knowledge of rucking, endurance, and leadership.</p>
     </div>
 
@@ -29,7 +29,7 @@ import { site } from '@/data/site';
             )}
           </div>
           <div class="md:col-span-2">
-            <h2 class="text-2xl font-heading text-secondary mb-2 bg-[#8a1e1e] text-white px-3 py-2 rounded">{book.title}</h2>
+            <h2 class="text-2xl font-heading mb-2 bg-[#8a1e1e] text-white px-3 py-2 rounded">{book.title}</h2>
             <p class="text-sm text-muted-foreground mb-4">By {book.author}</p>
             <p class="text-base text-muted-foreground mb-6">{book.description}</p>
             {book.affiliateLink && (
@@ -44,7 +44,7 @@ import { site } from '@/data/site';
 
     <!-- Share Buttons -->
     <div class="mt-8 bg-muted-50 rounded-lg p-6">
-      <h2 class="font-heading text-secondary mb-4 bg-[#8a1e1e] text-white px-3 py-2 rounded">SHARE THIS PAGE</h2>
+      <h2 class="font-heading mb-4 bg-[#8a1e1e] text-white px-3 py-2 rounded">SHARE THIS PAGE</h2>
       <ShareButtons url={`${site.baseUrl}/learn/knowledgebase/recommended-reading`} title="Recommended Reading" />
     </div>
 

@@ -57,7 +57,7 @@ function getParticipantsCount(aar: typeof approvedAARs[0]): string {
           Back to AAR Overview
         </a>
         <div class="text-center mb-8">
-          <h1 class="text-4xl font-heading text-secondary mb-4">AAR ARCHIVE</h1>
+          <h1 class="text-4xl font-heading text-foreground mb-4">AAR ARCHIVE</h1>
           <p class="text-lg font-serif text-muted-foreground max-w-3xl mx-auto">
             Browse {approvedAARs.length} After Action Reviews from crews across the network. Learn from real experiences.
           </p>
@@ -68,7 +68,7 @@ function getParticipantsCount(aar: typeof approvedAARs[0]): string {
         <div class="space-y-12">
           {years.map((year) => (
             <section>
-              <h2 class="text-2xl font-heading text-secondary mb-6 flex items-center">
+              <h2 class="text-2xl font-heading text-foreground mb-6 flex items-center">
                 <span class="bg-primary/10 text-primary border border-primary/20 px-3 py-1 rounded mr-3 font-heading">{year}</span>
                 <span class="text-muted text-lg">{groupedByYear[year].length} {groupedByYear[year].length === 1 ? 'entry' : 'entries'}</span>
               </h2>
@@ -81,7 +81,7 @@ function getParticipantsCount(aar: typeof approvedAARs[0]): string {
                       <p class="text-muted text-xs uppercase tracking-wider">
                         {new Date(aar.date).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}
                       </p>
-                      <h3 class="text-lg font-heading text-secondary line-clamp-2">{aar.title}</h3>
+                      <h3 class="text-lg font-heading text-foreground line-clamp-2">{aar.title}</h3>
                     </div>
                     
                     <!-- Card Body -->
@@ -144,7 +144,7 @@ function getParticipantsCount(aar: typeof approvedAARs[0]): string {
           <svg class="w-16 h-16 text-muted-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
           </svg>
-          <h2 class="text-xl font-heading text-secondary mb-2">NO AARS AVAILABLE YET</h2>
+          <h2 class="text-xl font-heading text-foreground mb-2">NO AARS AVAILABLE YET</h2>
           <p class="text-muted-foreground mb-4">
             The archive is empty. Be the first to submit an After Action Review!
           </p>

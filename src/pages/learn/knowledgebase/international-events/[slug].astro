@@ -59,35 +59,35 @@ const structuredData = {
 
     <div class="mb-8">
       <span class="section-marker">///</span>
-      <h1 class="text-3xl font-heading text-secondary bg-[#8a1e1e] text-white px-3 py-2 rounded inline-block">{event.name}</h1>
+      <h1 class="text-3xl font-heading bg-[#8a1e1e] text-white px-3 py-2 rounded inline-block">{event.name}</h1>
       <p class="text-muted-foreground mt-3">{event.summary}</p>
     </div>
 
     <div class="grid gap-8 md:grid-cols-2 mb-8">
       <div class="space-y-4">
         <div>
-          <h2 class="font-heading text-secondary mb-2">WHAT</h2>
+          <h2 class="font-heading text-foreground mb-2">WHAT</h2>
           <p class="text-muted-foreground text-sm">{event.what || event.summary}</p>
         </div>
 
         <div>
-          <h2 class="font-heading text-secondary mb-2">WHERE</h2>
+          <h2 class="font-heading text-foreground mb-2">WHERE</h2>
           <p class="text-muted-foreground text-sm">{event.where || 'Various locations'}</p>
         </div>
 
         <div class="grid grid-cols-2 gap-4">
           <div>
-            <h2 class="font-heading text-secondary mb-2">LENGTH</h2>
+            <h2 class="font-heading text-foreground mb-2">LENGTH</h2>
             <p class="text-muted-foreground text-sm">{event.length || 'Varies'}</p>
           </div>
           <div>
-            <h2 class="font-heading text-secondary mb-2">DURATION</h2>
+            <h2 class="font-heading text-foreground mb-2">DURATION</h2>
             <p class="text-muted-foreground text-sm">{event.duration || 'Varies'}</p>
           </div>
         </div>
 
         <div>
-          <h2 class="font-heading text-secondary mb-2">CHALLENGE GRADE</h2>
+          <h2 class="font-heading text-foreground mb-2">CHALLENGE GRADE</h2>
           <p class="text-lg font-bold text-primary">{event.challengeGrade || 'Not rated'}</p>
           {event.challengeMethodology && (
             <p class="text-muted-foreground text-sm mt-1">
@@ -98,7 +98,7 @@ const structuredData = {
 
         {event.typicalDates && (
           <div>
-            <h2 class="font-heading text-secondary mb-2">TYPICAL DATES</h2>
+            <h2 class="font-heading text-foreground mb-2">TYPICAL DATES</h2>
             <p class="text-muted-foreground text-sm">{event.typicalDates}</p>
           </div>
         )}
@@ -119,7 +119,7 @@ const structuredData = {
       </div>
 
       <div>
-        <h2 class="font-heading text-secondary mb-4">LOCATION MAP</h2>
+        <h2 class="font-heading text-foreground mb-4">LOCATION MAP</h2>
         {event.coordinates ? (
           <div class="aspect-video rounded-lg overflow-hidden border border-border">
             <iframe
@@ -142,7 +142,7 @@ const structuredData = {
     </div>
 
     <div class="mt-8 bg-muted-50 rounded-lg p-6">
-      <h2 class="font-heading text-secondary mb-4 bg-[#8a1e1e] text-white px-3 py-2 rounded">SHARE THIS EVENT</h2>
+      <h2 class="font-heading mb-4 bg-[#8a1e1e] text-white px-3 py-2 rounded">SHARE THIS EVENT</h2>
       <ShareButtons url={`${site.baseUrl}/learn/knowledgebase/international-events/${event.id}`} title={event.name} />
     </div>
   </div>

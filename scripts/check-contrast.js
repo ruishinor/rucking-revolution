@@ -107,6 +107,8 @@ function run() {
     { name: 'background/foreground', bg: 'rr-color-background', fg: 'rr-color-foreground', min: 4.5 },
     { name: 'surface/foreground', bg: 'rr-color-surface', fg: 'rr-color-foreground', min: 4.5 },
     { name: 'panel/foreground', bg: 'rr-color-panel', fg: 'rr-color-foreground', min: 4.5 },
+    { name: 'emphasis-surface/emphasis-foreground', bg: 'rr-color-emphasis-surface', fg: 'rr-color-emphasis-foreground', min: 4.5 },
+    { name: 'emphasis-surface/emphasis-muted', bg: 'rr-color-emphasis-surface', fg: 'rr-color-emphasis-muted', min: 4.5 },
     { name: 'background/heading-hover', bg: 'rr-color-background', fg: 'rr-color-heading-hover', min: 4.5 },
     { name: 'surface/heading-hover', bg: 'rr-color-surface', fg: 'rr-color-heading-hover', min: 4.5 },
     { name: 'header/header-foreground', bg: 'rr-color-header-bg', fg: 'rr-color-header-foreground', min: 4.5 },

@@ -45,7 +45,7 @@ const hasHeroImage = existsSync(new URL(`../../../public${event.heroImage.src}`,
     </nav>
 
     <div class="mb-8">
-      <h1 class="text-3xl font-heading text-secondary mb-3">{event.title}</h1>
+      <h1 class="text-3xl font-heading text-foreground mb-3">{event.title}</h1>
       <p class="text-muted-foreground">{event.description}</p>
     </div>
 
@@ -60,7 +60,7 @@ const hasHeroImage = existsSync(new URL(`../../../public${event.heroImage.src}`,
     <div class="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
       <section class="space-y-8">
         <div class="p-6 border border-border card-border">
-          <h2 class="text-xl font-heading text-secondary mb-4">EVENT SNAPSHOT</h2>
+          <h2 class="text-xl font-heading text-foreground mb-4">EVENT SNAPSHOT</h2>
           <dl class="grid gap-3 sm:grid-cols-2 text-sm">
             <div>
               <dt class="text-muted-foreground">Date</dt>
@@ -98,7 +98,7 @@ const hasHeroImage = existsSync(new URL(`../../../public${event.heroImage.src}`,
         </div>
 
         <div class="p-6 border border-border card-border">
-          <h2 class="text-xl font-heading text-secondary mb-4">AGENDA</h2>
+          <h2 class="text-xl font-heading text-foreground mb-4">AGENDA</h2>
           <ol class="space-y-3">
             {event.agenda.map((item) => (
               <li class="grid grid-cols-[120px_1fr] gap-4 text-sm">
@@ -112,7 +112,7 @@ const hasHeroImage = existsSync(new URL(`../../../public${event.heroImage.src}`,
 
       <aside class="space-y-8">
         <div class="p-6 border border-border card-border">
-          <h2 class="text-xl font-heading text-secondary mb-4">INCLUDES</h2>
+          <h2 class="text-xl font-heading text-foreground mb-4">INCLUDES</h2>
           <ul class="space-y-2 text-sm text-muted-foreground">
             {event.includes.map((item) => (
               <li>{item}</li>
@@ -121,7 +121,7 @@ const hasHeroImage = existsSync(new URL(`../../../public${event.heroImage.src}`,
         </div>
 
         <div class="p-6 border border-border card-border">
-          <h2 class="text-xl font-heading text-secondary mb-4">REQUIREMENTS</h2>
+          <h2 class="text-xl font-heading text-foreground mb-4">REQUIREMENTS</h2>
           <ul class="space-y-2 text-sm text-muted-foreground">
             {event.requirements.map((item) => (
               <li>{item}</li>

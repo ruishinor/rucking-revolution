@@ -45,7 +45,7 @@ const hasHeroImage = existsSync(new URL(`../../../public${note.heroImage.src}`, 
     </nav>
 
     <div class="mb-8">
-      <h1 class="text-3xl font-heading text-secondary mb-3">{note.title}</h1>
+      <h1 class="text-3xl font-heading text-foreground mb-3">{note.title}</h1>
       <p class="text-muted-foreground">
         {note.location} · {new Date(note.date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
       </p>
@@ -61,7 +61,7 @@ const hasHeroImage = existsSync(new URL(`../../../public${note.heroImage.src}`, 
 
     <div class="grid gap-8 md:grid-cols-2">
       <section class="p-6 border border-border card-border">
-        <h2 class="text-xl font-heading text-secondary mb-4">SESSION DATA</h2>
+        <h2 class="text-xl font-heading text-foreground mb-4">SESSION DATA</h2>
         <dl class="space-y-3 text-sm">
           <div class="flex justify-between gap-4">
             <dt class="text-muted-foreground">Distance</dt>
@@ -81,7 +81,7 @@ const hasHeroImage = existsSync(new URL(`../../../public${note.heroImage.src}`, 
           </div>
         </dl>
         <div class="mt-4">
-          <h3 class="font-heading text-secondary mb-2">Terrain</h3>
+          <h3 class="font-heading text-foreground mb-2">Terrain</h3>
           <div class="flex flex-wrap gap-2">
             {note.terrain.map((terrain) => (
               <span class="px-2 py-1 bg-muted rounded text-sm text-muted-foreground capitalize">{terrain}</span>
@@ -91,7 +91,7 @@ const hasHeroImage = existsSync(new URL(`../../../public${note.heroImage.src}`, 
       </section>
 
       <section class="p-6 border border-border card-border">
-        <h2 class="text-xl font-heading text-secondary mb-4">OBSERVATIONS</h2>
+        <h2 class="text-xl font-heading text-foreground mb-4">OBSERVATIONS</h2>
         <ul class="space-y-2 text-sm text-muted-foreground">
           {note.observations.map((item) => (
             <li>{item}</li>
@@ -101,7 +101,7 @@ const hasHeroImage = existsSync(new URL(`../../../public${note.heroImage.src}`, 
     </div>
 
     <section class="mt-8 p-6 border border-border card-border">
-      <h2 class="text-xl font-heading text-secondary mb-4">INSIGHTS</h2>
+      <h2 class="text-xl font-heading text-foreground mb-4">INSIGHTS</h2>
       <ul class="space-y-2 text-sm text-muted-foreground">
         {note.insights.map((item) => (
           <li>{item}</li>
@@ -110,7 +110,7 @@ const hasHeroImage = existsSync(new URL(`../../../public${note.heroImage.src}`, 
     </section>
 
     <section class="mt-8 p-6 border border-border card-border">
-      <h2 class="text-xl font-heading text-secondary mb-4">OPEN QUESTIONS</h2>
+      <h2 class="text-xl font-heading text-foreground mb-4">OPEN QUESTIONS</h2>
       <ul class="space-y-2 text-sm text-muted-foreground">
         {note.questions.map((item) => (
           <li>{item}</li>

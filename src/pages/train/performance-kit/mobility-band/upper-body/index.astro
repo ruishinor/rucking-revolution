@@ -8,7 +8,7 @@ const upperBodyExercises = exercises.slice(0, 10);
   <div class="bg-surface py-16">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="text-center mb-12">
-        <h1 class="text-4xl font-heading text-secondary mb-4">MOBILITY BAND - UPPER BODY</h1>
+        <h1 class="text-4xl font-heading text-foreground mb-4">MOBILITY BAND - UPPER BODY</h1>
         <p class="text-lg font-serif text-muted-foreground max-w-3xl mx-auto">
           Exercises for upper body strength and mobility using resistance bands.
         </p>
@@ -17,7 +17,7 @@ const upperBodyExercises = exercises.slice(0, 10);
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {upperBodyExercises.map(exercise => (
           <a href={`/train/performance-kit/mobility-band/upper-body/${exercise.slug}`} class="border border-border rounded-lg p-4 bg-background hover:border-primary transition-colors flex flex-col h-full">
-            <h2 class="text-xl font-heading text-secondary mb-2">{exercise.title.toUpperCase()}</h2>
+            <h2 class="text-xl font-heading text-foreground mb-2">{exercise.title.toUpperCase()}</h2>
             <p class="text-muted-foreground text-sm flex-grow">Difficulty: {exercise.difficulty}</p>
           </a>
         ))}

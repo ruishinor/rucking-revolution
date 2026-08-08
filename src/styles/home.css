@@ -54,7 +54,7 @@
 }
 
 .proof-strip {
-  background: var(--rr-color-secondary);
+  background: var(--rr-color-emphasis-surface);
   padding: 2rem 0;
   border-bottom: 4px solid var(--rr-color-primary);
 }
@@ -70,7 +70,7 @@
   display: block;
   font-family: var(--rr-font-heading);
   font-size: 1.75rem;
-  color: var(--rr-color-white);
+  color: var(--rr-color-emphasis-foreground);
   margin-bottom: 0.25rem;
 }
 
@@ -78,7 +78,7 @@
   font-family: var(--rr-font-mono);
   font-size: 0.7rem;
   letter-spacing: 0.1em;
-  color: var(--rr-color-muted-300);
+  color: var(--rr-color-emphasis-muted);
   text-transform: uppercase;
 }
 
@@ -95,7 +95,7 @@
 
 .recruit-section {
   position: relative;
-  background: var(--rr-color-secondary);
+  background: var(--rr-color-emphasis-surface);
   overflow: hidden;
   z-index: 1;
 }
@@ -115,7 +115,7 @@
 }
 
 .homepage-newsletter-copy {
-  color: var(--rr-color-muted-200);
+  color: var(--rr-color-emphasis-muted);
 }
 
 .newsletter-inline-form {
@@ -130,9 +130,9 @@
 
 .newsletter-inline-form input[type="email"] {
   min-height: 48px;
-  border-color: rgba(255, 255, 255, 0.4);
-  background: rgba(255, 255, 255, 0.96);
-  color: var(--rr-color-secondary);
+  border-color: var(--rr-color-emphasis-muted);
+  background: var(--rr-color-surface);
+  color: var(--rr-color-foreground);
   padding: 0.75rem 1rem;
 }
 

@@ -107,7 +107,7 @@ const structuredData = {
           </figure>
         )}
         
-        <h1 class="text-3xl font-heading text-secondary mb-4">{article.title}</h1>
+        <h1 class="text-3xl font-heading text-foreground mb-4">{article.title}</h1>
         <div class="flex flex-wrap gap-4 text-sm font-mono text-muted-foreground mb-6">
           <span>BY {article.author.toUpperCase()}</span>
           <span>|</span>
@@ -134,7 +134,7 @@ const structuredData = {
           </div>
         </div>
         <div class="flex-1">
-          <h2 class="font-heading text-secondary mb-2 bg-[#8a1e1e] text-white px-3 py-2 rounded">ABOUT THE AUTHOR</h2>
+          <h2 class="font-heading mb-2 bg-[#8a1e1e] text-white px-3 py-2 rounded">ABOUT THE AUTHOR</h2>
           <p class="text-muted-foreground text-sm">
             {article.author} is a dedicated rucking enthusiast and contributor to Rucking Revolution.
           </p>
@@ -144,7 +144,7 @@ const structuredData = {
         {/* Related Articles */}
         {relatedArticles.length > 0 && (
           <section class="mb-8">
-            <h2 class="font-heading text-secondary mb-4 bg-[#8a1e1e] text-white px-3 py-2 rounded">RELATED ARTICLES</h2>
+            <h2 class="font-heading mb-4 bg-[#8a1e1e] text-white px-3 py-2 rounded">RELATED ARTICLES</h2>
           <div class="grid gap-4 md:grid-cols-3">
             {relatedArticles.map(related => (
               <article class="card-border flex flex-col h-full border border-border hover:border-primary transition-colors">
@@ -157,7 +157,7 @@ const structuredData = {
                   />
                 </a>
                 <div class="p-4 flex-0">
-                  <h3 class="text-lg font-heading text-secondary mb-2 line-clamp-2">
+                  <h3 class="text-lg font-heading text-foreground mb-2 line-clamp-2">
                     <a href={`/learn/articles/${related.slug}`} class="hover:underline">
                       {related.title}
                     </a>
@@ -177,7 +177,7 @@ const structuredData = {
 
         {/* Share Links (use shared component) */}
         <section class="mb-8 bg-muted-50 rounded-lg p-6">
-          <h2 class="font-heading text-secondary mb-4 bg-[#8a1e1e] text-white px-3 py-2 rounded">SHARE THIS ARTICLE</h2>
+          <h2 class="font-heading mb-4 bg-[#8a1e1e] text-white px-3 py-2 rounded">SHARE THIS ARTICLE</h2>
           <ShareButtons url={`${site.baseUrl}/learn/articles/${article.slug}`} title={article.title} />
         </section>
     </div>

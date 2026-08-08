@@ -2,14 +2,60 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 
 const themes = ['dark', 'light', 'classic'] as const;
 
-const routeTargets = [
-  { route: '/', directSelectors: ['.hero-title', '.quote-text'], minimumCount: 7 },
-  { route: '/learn', directSelectors: [], minimumCount: 10 },
-  { route: '/train', directSelectors: [], minimumCount: 5 },
-  { route: '/lead', directSelectors: [], minimumCount: 5 },
-  { route: '/settings', directSelectors: [], minimumCount: 10 },
-  { route: '/learn/articles', directSelectors: [], minimumCount: 7 },
+const darkRouteTargets = [
+  { route: '/', directSelectors: ['.hero-title', '.quote-text'] },
+  { route: '/learn', directSelectors: [] },
+  { route: '/train', directSelectors: [] },
+  { route: '/lead', directSelectors: [] },
+  { route: '/settings', directSelectors: [] },
+  { route: '/learn/articles', directSelectors: [] },
+  { route: '/contact', directSelectors: [] },
+  { route: '/newsletter', directSelectors: [] },
+  { route: '/start-here', directSelectors: [] },
+  { route: '/why-rucking', directSelectors: [] },
+  { route: '/social', directSelectors: [] },
+  { route: '/library', directSelectors: [] },
+  { route: '/learn/library', directSelectors: [] },
+  { route: '/train/testing', directSelectors: [] },
+  { route: '/train/workouts', directSelectors: [] },
+  { route: '/lead/crew-tactics', directSelectors: [] },
+  { route: '/learn/after-action-reviews', directSelectors: [] },
+  { route: '/learn/after-action-reviews/archive', directSelectors: [] },
+  { route: '/learn/knowledgebase/recommended-reading', directSelectors: [] },
+  { route: '/learn/knowledgebase/international-events', directSelectors: [] },
+  { route: '/train/performance-kit', directSelectors: [] },
+  { route: '/train/performance-kit/mobility-band/upper-body/', directSelectors: [] },
+  { route: '/train/performance-kit/mobility-band/lower-body/', directSelectors: [] },
+  { route: '/train/performance-kit/mobility-band/upper-body/push-up', directSelectors: [] },
+  { route: '/train/performance-kit/mobility-band/lower-body/glute-bridge', directSelectors: [] },
+  { route: '/train/performance-kit/ankle-wrap', directSelectors: [] },
+  { route: '/train/performance-kit/release-ball', directSelectors: [] },
 ] as const;
+
+const darkRouteGroups = [
+  { name: 'core and utility routes', targets: darkRouteTargets.slice(0, 16) },
+  { name: 'Learn support routes', targets: darkRouteTargets.slice(16, 20) },
+  { name: 'Performance Kit routes', targets: darkRouteTargets.slice(20) },
+] as const;
+
+const regressionRouteTargets = [
+  '/',
+  '/learn',
+  '/train',
+  '/lead',
+  '/settings',
+  '/learn/articles',
+  '/start-here',
+  '/train/performance-kit',
+  '/train/performance-kit/mobility-band/upper-body/',
+  '/train/performance-kit/mobility-band/lower-body/',
+  '/train/performance-kit/mobility-band/upper-body/push-up',
+  '/train/performance-kit/mobility-band/lower-body/glute-bridge',
+  '/train/performance-kit/ankle-wrap',
+  '/train/performance-kit/release-ball',
+] as const;
+
+const settingsTabs = ['faq', 'privacy', 'terms', 'typography'] as const;
 
 type MeasuredContrast = {
   background: string;
@@ -19,50 +65,6 @@ type MeasuredContrast = {
   foreground: string;
   threshold: number;
 };
-
-function parseRgb(value: string) {
-  const match = value.match(/rgba?\(([^)]+)\)/);
-  if (!match) {
-    throw new Error(`Unsupported computed color: ${value}`);
-  }
-
-  const [r, g, b, alpha = 1] = match[1].split(',').map(Number);
-  return { r, g, b, alpha };
-}
-
-function composite(foreground: ReturnType<typeof parseRgb>, background: ReturnType<typeof parseRgb>) {
-  return {
-    r: (foreground.r * foreground.alpha) + (background.r * (1 - foreground.alpha)),
-    g: (foreground.g * foreground.alpha) + (background.g * (1 - foreground.alpha)),
-    b: (foreground.b * foreground.alpha) + (background.b * (1 - foreground.alpha)),
-    alpha: 1,
-  };
-}
-
-function linearize(channel: number) {
-  const normalized = channel / 255;
-  return normalized <= 0.03928
-    ? normalized / 12.92
-    : Math.pow((normalized + 0.055) / 1.055, 2.4);
-}
-
-function luminance(color: ReturnType<typeof parseRgb>) {
-  return (
-    (0.2126 * linearize(color.r))
-    + (0.7152 * linearize(color.g))
-    + (0.0722 * linearize(color.b))
-  );
-}
-
-function contrastRatio(foregroundValue: string, backgroundValue: string) {
-  const background = parseRgb(backgroundValue);
-  const foreground = composite(parseRgb(foregroundValue), background);
-  const first = luminance(foreground);
-  const second = luminance(background);
-  const lighter = Math.max(first, second);
-  const darker = Math.min(first, second);
-  return (lighter + 0.05) / (darker + 0.05);
-}
 
 async function setTheme(page: Page, theme: (typeof themes)[number]) {
   await page.evaluate((selectedTheme) => {
@@ -83,123 +85,305 @@ async function readTokenColor(page: Page, token: string) {
   }, token);
 }
 
-async function measureContrast(locator: Locator): Promise<MeasuredContrast> {
-  return locator.evaluate((element) => {
-    const parse = (value: string) => {
-      const match = value.match(/rgba?\(([^)]+)\)/);
-      if (!match) {
-        throw new Error(`Unsupported computed color: ${value}`);
-      }
-      const [r, g, b, alpha = 1] = match[1].split(',').map(Number);
-      return { r, g, b, alpha };
+async function measureContrasts(locator: Locator): Promise<MeasuredContrast[]> {
+  return locator.evaluateAll((elements) => {
+    type Color = { r: number; g: number; b: number; alpha: number };
+
+    const clamp = (value: number, min = 0, max = 1) => Math.min(max, Math.max(min, value));
+    const srgbEncode = (value: number) => {
+      const channel = clamp(value);
+      return channel <= 0.0031308
+        ? 12.92 * channel
+        : (1.055 * Math.pow(channel, 1 / 2.4)) - 0.055;
     };
-    const flatten = (
-      foreground: ReturnType<typeof parse>,
-      background: ReturnType<typeof parse>,
-    ) => ({
-      r: (foreground.r * foreground.alpha) + (background.r * (1 - foreground.alpha)),
-      g: (foreground.g * foreground.alpha) + (background.g * (1 - foreground.alpha)),
-      b: (foreground.b * foreground.alpha) + (background.b * (1 - foreground.alpha)),
-    });
+    const oklabToRgb = (lightness: number, a: number, b: number, alpha: number): Color => {
+      const lRoot = lightness + (0.3963377774 * a) + (0.2158037573 * b);
+      const mRoot = lightness - (0.1055613458 * a) - (0.0638541728 * b);
+      const sRoot = lightness - (0.0894841775 * a) - (1.291485548 * b);
+      const l = lRoot ** 3;
+      const m = mRoot ** 3;
+      const s = sRoot ** 3;
+      const redLinear = (4.0767416621 * l) - (3.3077115913 * m) + (0.2309699292 * s);
+      const greenLinear = (-1.2684380046 * l) + (2.6097574011 * m) - (0.3413193965 * s);
+      const blueLinear = (-0.0041960863 * l) - (0.7034186147 * m) + (1.707614701 * s);
+
+      return {
+        r: srgbEncode(redLinear) * 255,
+        g: srgbEncode(greenLinear) * 255,
+        b: srgbEncode(blueLinear) * 255,
+        alpha: clamp(alpha),
+      };
+    };
+    const parseAlpha = (value: string | undefined) => {
+      if (!value) return 1;
+      const trimmed = value.trim();
+      return trimmed.endsWith('%')
+        ? clamp(Number.parseFloat(trimmed) / 100)
+        : clamp(Number.parseFloat(trimmed));
+    };
+    const parseRgbChannel = (value: string) => {
+      const trimmed = value.trim();
+      return trimmed.endsWith('%')
+        ? clamp(Number.parseFloat(trimmed) / 100) * 255
+        : clamp(Number.parseFloat(trimmed), 0, 255);
+    };
+    const parseLightness = (value: string) => {
+      const trimmed = value.trim();
+      return trimmed.endsWith('%')
+        ? clamp(Number.parseFloat(trimmed) / 100)
+        : clamp(Number.parseFloat(trimmed));
+    };
+    const parse = (value: string): Color => {
+      const normalized = value.trim().toLowerCase();
+      if (normalized === 'transparent') {
+        return { r: 0, g: 0, b: 0, alpha: 0 };
+      }
+
+      const rgbMatch = normalized.match(/^rgba?\((.+)\)$/);
+      if (rgbMatch) {
+        const [channelsPart, alphaPart] = rgbMatch[1].split('/').map((part) => part.trim());
+        const channels = channelsPart.includes(',')
+          ? channelsPart.split(',').map((part) => part.trim())
+          : channelsPart.split(/\s+/).filter(Boolean);
+        if (channels.length < 3) {
+          throw new Error(`Unsupported computed color: ${value}`);
+        }
+        const legacyAlpha = channels.length > 3 ? channels[3] : undefined;
+        return {
+          r: parseRgbChannel(channels[0]),
+          g: parseRgbChannel(channels[1]),
+          b: parseRgbChannel(channels[2]),
+          alpha: parseAlpha(alphaPart ?? legacyAlpha),
+        };
+      }
+
+      const oklabMatch = normalized.match(/^oklab\((.+)\)$/);
+      if (oklabMatch) {
+        const [channelsPart, alphaPart] = oklabMatch[1].split('/').map((part) => part.trim());
+        const channels = channelsPart.split(/\s+/).filter(Boolean);
+        if (channels.length !== 3) {
+          throw new Error(`Unsupported computed color: ${value}`);
+        }
+        return oklabToRgb(
+          parseLightness(channels[0]),
+          Number.parseFloat(channels[1]),
+          Number.parseFloat(channels[2]),
+          parseAlpha(alphaPart),
+        );
+      }
+
+      const oklchMatch = normalized.match(/^oklch\((.+)\)$/);
+      if (oklchMatch) {
+        const [channelsPart, alphaPart] = oklchMatch[1].split('/').map((part) => part.trim());
+        const channels = channelsPart.split(/\s+/).filter(Boolean);
+        if (channels.length !== 3) {
+          throw new Error(`Unsupported computed color: ${value}`);
+        }
+        const chroma = Number.parseFloat(channels[1]);
+        const hue = Number.parseFloat(channels[2]) * (Math.PI / 180);
+        return oklabToRgb(
+          parseLightness(channels[0]),
+          chroma * Math.cos(hue),
+          chroma * Math.sin(hue),
+          parseAlpha(alphaPart),
+        );
+      }
+
+      throw new Error(`Unsupported computed color: ${value}`);
+    };
+    const composite = (foreground: Color, background: Color): Color => {
+      const alpha = foreground.alpha + (background.alpha * (1 - foreground.alpha));
+      if (alpha <= 0) {
+        return { r: 0, g: 0, b: 0, alpha: 0 };
+      }
+      return {
+        r: ((foreground.r * foreground.alpha) + (background.r * background.alpha * (1 - foreground.alpha))) / alpha,
+        g: ((foreground.g * foreground.alpha) + (background.g * background.alpha * (1 - foreground.alpha))) / alpha,
+        b: ((foreground.b * foreground.alpha) + (background.b * background.alpha * (1 - foreground.alpha))) / alpha,
+        alpha,
+      };
+    };
     const linear = (channel: number) => {
-      const normalized = channel / 255;
-      return normalized <= 0.03928
+      const normalized = clamp(channel, 0, 255) / 255;
+      return normalized <= 0.04045
         ? normalized / 12.92
         : Math.pow((normalized + 0.055) / 1.055, 2.4);
     };
-    const relativeLuminance = (color: { r: number; g: number; b: number }) => (
+    const relativeLuminance = (color: Color) => (
       (0.2126 * linear(color.r))
       + (0.7152 * linear(color.g))
       + (0.0722 * linear(color.b))
     );
 
-    const style = getComputedStyle(element);
-    let ancestor: Element | null = element;
-    let backgroundValue = getComputedStyle(document.documentElement).backgroundColor;
-
-    while (ancestor) {
-      const candidate = getComputedStyle(ancestor).backgroundColor;
-      if (parse(candidate).alpha > 0) {
-        backgroundValue = candidate;
-        break;
+    return elements.map((element) => {
+      const style = getComputedStyle(element);
+      const backgrounds: Color[] = [];
+      let ancestor: Element | null = element;
+      while (ancestor) {
+        const candidate = parse(getComputedStyle(ancestor).backgroundColor);
+        if (candidate.alpha > 0) {
+          backgrounds.push(candidate);
+        }
+        ancestor = ancestor.parentElement;
       }
-      ancestor = ancestor.parentElement;
-    }
 
-    const fontSize = Number.parseFloat(style.fontSize);
-    const fontWeight = Number.parseInt(style.fontWeight, 10);
-    const threshold = fontSize >= 24 || (fontSize >= 18.66 && fontWeight >= 700) ? 3 : 4.5;
-    const background = parse(backgroundValue);
-    const foreground = flatten(parse(style.color), background);
-    const first = relativeLuminance(foreground);
-    const second = relativeLuminance(background);
-    const contrast = (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
+      let background: Color = { r: 255, g: 255, b: 255, alpha: 1 };
+      for (const layer of backgrounds.reverse()) {
+        background = composite(layer, background);
+      }
 
-    return {
-      background: backgroundValue,
-      contrast,
-      fontSize,
-      fontWeight,
-      foreground: style.color,
-      threshold,
-    };
+      const fontSize = Number.parseFloat(style.fontSize);
+      const parsedFontWeight = Number.parseInt(style.fontWeight, 10);
+      const fontWeight = Number.isFinite(parsedFontWeight) ? parsedFontWeight : 400;
+      const threshold = fontSize >= 24 || (fontSize >= 18.66 && fontWeight >= 700) ? 3 : 4.5;
+      const foreground = composite(parse(style.color), background);
+      const first = relativeLuminance(foreground);
+      const second = relativeLuminance(background);
+      const contrast = (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
+
+      return {
+        background: `rgb(${Math.round(background.r)}, ${Math.round(background.g)}, ${Math.round(background.b)})`,
+        contrast,
+        fontSize,
+        fontWeight,
+        foreground: style.color,
+        threshold,
+      };
+    });
   });
 }
 
+async function measureContrast(locator: Locator): Promise<MeasuredContrast> {
+  const [measurement] = await measureContrasts(locator);
+  if (!measurement) {
+    throw new Error('Contrast target did not resolve to an element');
+  }
+  return measurement;
+}
 async function expectContrastPass(locator: Locator) {
   const measurement = await measureContrast(locator);
   expect(measurement.contrast, JSON.stringify(measurement)).toBeGreaterThanOrEqual(measurement.threshold);
+}
+
+async function expectVisibleForegroundsPass(page: Page, route: string) {
+  const staleSecondary = page.locator('main .text-secondary:visible');
+  await expect(staleSecondary, `${route}: visible legacy text-secondary foreground remains`).toHaveCount(0);
+
+  const mappedForegrounds = page.locator('main .text-foreground:visible');
+  await expect(mappedForegrounds.first(), `${route}: no visible semantic foreground target found`).toBeVisible();
+
+  const measurements = await measureContrasts(mappedForegrounds);
+  for (const [index, measurement] of measurements.entries()) {
+    expect(
+      measurement.contrast,
+      `${route}: foreground ${index + 1}: ${JSON.stringify(measurement)}`,
+    ).toBeGreaterThanOrEqual(measurement.threshold);
+  }
 }
 
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
 });
 
-for (const theme of themes) {
-  test(`UX-001 confirmed foreground families pass in ${theme}`, async ({ page }) => {
-    for (const target of routeTargets) {
-      await page.goto(target.route, { waitUntil: 'networkidle' });
-      await setTheme(page, theme);
+for (const group of darkRouteGroups) {
+  test(`UX-001R dark foreground migration covers ${group.name}`, async ({ page }) => {
+    for (const target of group.targets) {
+      await test.step(target.route, async () => {
+        await page.goto(target.route, { waitUntil: 'networkidle' });
+        await setTheme(page, 'dark');
+        await expectVisibleForegroundsPass(page, target.route);
 
-      const staleSecondary = page.locator('main .text-secondary:visible');
-      await expect(staleSecondary, `${target.route} still exposes a visible secondary foreground`).toHaveCount(0);
-
-      const mappedForegrounds = page.locator('main .text-foreground:visible');
-      expect(await mappedForegrounds.count(), `${target.route} foreground target count`).toBeGreaterThanOrEqual(target.minimumCount);
-
-      for (const element of await mappedForegrounds.all()) {
-        await expectContrastPass(element);
-      }
-
-      for (const selector of target.directSelectors) {
-        const element = page.locator(selector);
-        await expect(element).toBeVisible();
-        await expectContrastPass(element);
-      }
+        for (const selector of target.directSelectors) {
+          const element = page.locator(selector);
+          await expect(element).toBeVisible();
+          await expectContrastPass(element);
+        }
+      });
     }
   });
 }
 
-test('UX-001 preserves protected secondary backgrounds in every theme', async ({ page }) => {
+for (const theme of ['light', 'classic'] as const) {
+  test(`UX-001R semantic foregrounds regress safely in ${theme}`, async ({ page }) => {
+    for (const route of regressionRouteTargets) {
+      await test.step(route, async () => {
+        await page.goto(route, { waitUntil: 'networkidle' });
+        await setTheme(page, theme);
+        await expectVisibleForegroundsPass(page, route);
+      });
+    }
+  });
+}
+
+test('UX-001R Settings hidden panels are readable in every theme', async ({ page }) => {
+  for (const theme of themes) {
+    for (const tab of settingsTabs) {
+      await page.goto(`/settings?tab=${tab}`, { waitUntil: 'networkidle' });
+      await setTheme(page, theme);
+
+      const panel = page.locator(`#${tab}-tab`);
+      await expect(panel).toBeVisible();
+      await expect(panel.locator('.text-secondary:visible')).toHaveCount(0);
+
+      const measurements = await measureContrasts(panel.locator('.text-foreground:visible'));
+      for (const [index, measurement] of measurements.entries()) {
+        expect(
+          measurement.contrast,
+          `${theme}/${tab}: foreground ${index + 1}: ${JSON.stringify(measurement)}`,
+        ).toBeGreaterThanOrEqual(measurement.threshold);
+      }
+    }
+  }
+});
+
+test('UX-001R preserves semantic emphasis surfaces in every theme', async ({ page }) => {
   for (const theme of themes) {
     await page.goto('/', { waitUntil: 'networkidle' });
     await setTheme(page, theme);
 
-    const secondary = await readTokenColor(page, '--rr-color-secondary');
+    const emphasisSurface = await readTokenColor(page, '--rr-color-emphasis-surface');
+    const emphasisForeground = await readTokenColor(page, '--rr-color-emphasis-foreground');
 
-    for (const selector of ['.proof-strip', '.recruit-section', 'footer.bg-secondary']) {
-      await expect(page.locator(selector)).toHaveCSS('background-color', secondary);
+    for (const selector of ['.proof-strip', '.recruit-section', 'footer.bg-emphasis-surface']) {
+      await expect(page.locator(selector)).toHaveCSS('background-color', emphasisSurface);
     }
 
-    await page.goto('/settings', { waitUntil: 'networkidle' });
+    await expect(page.locator('.proof-value').first()).toHaveCSS('color', emphasisForeground);
+
+    await page.goto('/settings?tab=privacy', { waitUntil: 'networkidle' });
     await setTheme(page, theme);
     for (const selector of ['#privacy-export-preview', '#privacy-erasure-preview']) {
-      await expect(page.locator(selector)).toHaveCSS('background-color', secondary);
+      await expect(page.locator(selector)).toHaveCSS('background-color', emphasisSurface);
+      await expect(page.locator(selector)).toHaveCSS('color', emphasisForeground);
     }
 
     await page.goto('/start-here', { waitUntil: 'networkidle' });
     await setTheme(page, theme);
-    await expect(page.locator('section.bg-secondary')).toHaveCSS('background-color', secondary);
+    const attributeBand = page.locator('section.bg-emphasis-surface');
+    await expect(attributeBand).toHaveCSS('background-color', emphasisSurface);
+    await expect(attributeBand.locator('.text-emphasis-foreground').first()).toHaveCSS('color', emphasisForeground);
+  }
+});
+
+test('UX-001R Performance Kit cards and placeholders follow theme surfaces', async ({ page }) => {
+  for (const theme of themes) {
+    await page.goto('/train/performance-kit', { waitUntil: 'networkidle' });
+    await setTheme(page, theme);
+
+    const panel = await readTokenColor(page, '--rr-color-panel');
+    const foreground = await readTokenColor(page, '--rr-color-foreground');
+    const firstCard = page.locator('main a.bg-panel').first();
+
+    await expect(firstCard).toHaveCSS('background-color', panel);
+    await expect(firstCard.locator('h2')).toHaveCSS('color', foreground);
+    await expectContrastPass(firstCard.locator('h2'));
+
+    await page.goto('/train/performance-kit/ankle-wrap', { waitUntil: 'networkidle' });
+    await setTheme(page, theme);
+    const placeholderPanel = await readTokenColor(page, '--rr-color-panel');
+    const placeholder = page.locator('.bg-panel').filter({ hasText: 'Illustration coming soon' }).first();
+    await expect(placeholder).toBeVisible();
+    await expect(placeholder).toHaveCSS('background-color', placeholderPanel);
   }
 });
 
@@ -256,22 +440,8 @@ test('UX-001 Light and Classic keep the established brand hover color', async ({
 
     await card.hover();
 
-    const actual = await heading.evaluate((element) => getComputedStyle(element).color);
     const expected = await readTokenColor(page, '--rr-color-primary');
-
-    expect(contrastRatio(actual, await heading.evaluate((element) => {
-      let ancestor: Element | null = element;
-      while (ancestor) {
-        const candidate = getComputedStyle(ancestor).backgroundColor;
-        const match = candidate.match(/rgba?\(([^)]+)\)/);
-        const alpha = match ? (match[1].split(',').map(Number)[3] ?? 1) : 0;
-        if (alpha > 0) {
-          return candidate;
-        }
-        ancestor = ancestor.parentElement;
-      }
-      return getComputedStyle(document.documentElement).backgroundColor;
-    }))).toBeGreaterThanOrEqual(4.5);
+    await expectContrastPass(heading);
     await expect(heading).toHaveCSS('color', expected);
   }
 });

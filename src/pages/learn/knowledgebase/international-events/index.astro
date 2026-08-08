@@ -14,7 +14,7 @@ import { site } from '@/data/site';
   <div class="max-w-6xl mx-auto px-4 py-12">
     <div class="mb-8">
       <span class="section-marker">///</span>
-      <h1 class="text-3xl font-heading text-secondary bg-[#8a1e1e] text-white px-3 py-2 rounded inline-block">International Events</h1>
+      <h1 class="text-3xl font-heading bg-[#8a1e1e] text-white px-3 py-2 rounded inline-block">International Events</h1>
       <p class="text-muted-foreground mt-3">A curated overview of regular international marches, trails, and long-distance events relevant to ruckers and endurance walkers.</p>
     </div>
 
@@ -34,7 +34,7 @@ import { site } from '@/data/site';
       {internationalEvents.map((ev) => (
         <article class="p-6 border border-border rounded-lg bg-surface">
           <div class="mb-3">
-            <h2 class="text-xl font-heading text-secondary">
+            <h2 class="text-xl font-heading text-foreground">
               <a href={`/learn/knowledgebase/international-events/${ev.id}`} class="hover:underline">
                 {ev.name}
               </a>
@@ -71,7 +71,7 @@ import { site } from '@/data/site';
     </div>
 
     <div class="mt-8 bg-muted-50 rounded-lg p-6">
-      <h2 class="font-heading text-secondary mb-4 bg-[#8a1e1e] text-white px-3 py-2 rounded">SHARE THIS PAGE</h2>
+      <h2 class="font-heading mb-4 bg-[#8a1e1e] text-white px-3 py-2 rounded">SHARE THIS PAGE</h2>
       <ShareButtons url={`${site.baseUrl}/learn/knowledgebase/international-events`} title="International Events" />
     </div>
   </div>

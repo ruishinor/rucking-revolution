@@ -5,7 +5,11 @@ html[data-theme="classic"] {
   /* Brand palette */
   --rr-color-primary: #8a1e1e;
   --rr-color-primary-dark: #651515;
-  --rr-color-secondary: #11161a;
+  --rr-color-emphasis-surface: #11161a;
+  --rr-color-emphasis-foreground: #ffffff;
+  --rr-color-emphasis-muted: #a8b5c2;
+  /* Legacy compatibility alias. New UI must use the semantic emphasis tokens. */
+  --rr-color-secondary: var(--rr-color-emphasis-surface);
   --rr-color-heading-hover: #8a1e1e;
   --rr-color-accent: #a23312;
   --rr-color-forest: #32443c;
@@ -66,7 +70,11 @@ html[data-theme="light"] {
 
   --rr-color-primary: #9a4332;
   --rr-color-primary-dark: #7a3226;
-  --rr-color-secondary: #1f2a2f;
+  --rr-color-emphasis-surface: #1f2a2f;
+  --rr-color-emphasis-foreground: #fffdf8;
+  --rr-color-emphasis-muted: #d9cec0;
+  /* Legacy compatibility alias. New UI must use the semantic emphasis tokens. */
+  --rr-color-secondary: var(--rr-color-emphasis-surface);
   --rr-color-heading-hover: #9a4332;
   --rr-color-accent: #9a3814;
   --rr-color-forest: #4f6758;
@@ -108,7 +116,11 @@ html[data-theme="dark"] {
 
   --rr-color-primary: #b95648;
   --rr-color-primary-dark: #974237;
-  --rr-color-secondary: #0f1418;
+  --rr-color-emphasis-surface: #0f1418;
+  --rr-color-emphasis-foreground: #edf1f3;
+  --rr-color-emphasis-muted: #b6c0c5;
+  /* Legacy compatibility alias. New UI must use the semantic emphasis tokens. */
+  --rr-color-secondary: var(--rr-color-emphasis-surface);
   --rr-color-heading-hover: #edf1f3;
   --rr-color-accent: #9b3718;
   --rr-color-forest: #476256;

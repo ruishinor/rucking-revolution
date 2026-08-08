@@ -16,7 +16,11 @@
 @theme inline {
   --color-primary: var(--rr-color-primary);
   --color-primary-dark: var(--rr-color-primary-dark);
+  /* Deprecated compatibility utility; do not use for new foregrounds or surfaces. */
   --color-secondary: var(--rr-color-secondary);
+  --color-emphasis-surface: var(--rr-color-emphasis-surface);
+  --color-emphasis-foreground: var(--rr-color-emphasis-foreground);
+  --color-emphasis-muted: var(--rr-color-emphasis-muted);
   --color-heading-hover: var(--rr-color-heading-hover);
   --color-accent: var(--rr-color-accent);
   --color-background: var(--rr-color-background);
@@ -210,7 +214,7 @@
   }
 
   .rr-section-heading {
-    color: var(--rr-color-secondary);
+    color: var(--rr-color-foreground);
   }
 
   .rr-support-link {
@@ -218,7 +222,10 @@
     font-weight: 600;
   }
 
-  footer .rr-support-link,
+  footer .rr-support-link {
+    color: var(--rr-color-emphasis-foreground);
+  }
+
   #cookie-consent .rr-support-link {
     color: var(--rr-color-dialog-foreground);
   }
