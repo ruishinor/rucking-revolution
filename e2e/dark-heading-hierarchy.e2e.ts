@@ -18,11 +18,19 @@ const darkRouteTargets = [
   { route: '/learn/library', directSelectors: [] },
   { route: '/train/testing', directSelectors: [] },
   { route: '/train/workouts', directSelectors: [] },
+  { route: '/train/workouts/all', directSelectors: [] },
+  { route: '/train/workouts/essential-basics', directSelectors: [] },
+  { route: '/train/programming-principles', directSelectors: [] },
   { route: '/lead/crew-tactics', directSelectors: [] },
+  { route: '/lead/ruck-clubs-on-social-media', directSelectors: [] },
+  { route: '/lead/ruck-clubs/social-media', directSelectors: [] },
   { route: '/learn/after-action-reviews', directSelectors: [] },
   { route: '/learn/after-action-reviews/archive', directSelectors: [] },
+  { route: '/learn/after-action-reviews/aar-dublin-heavy-2015-06', directSelectors: [] },
+  { route: '/learn/after-action-reviews/submit', directSelectors: [] },
   { route: '/learn/knowledgebase/recommended-reading', directSelectors: [] },
   { route: '/learn/knowledgebase/international-events', directSelectors: [] },
+  { route: '/learn/knowledgebase/international-events/nijmegen', directSelectors: [] },
   { route: '/train/performance-kit', directSelectors: [] },
   { route: '/train/performance-kit/mobility-band/upper-body/', directSelectors: [] },
   { route: '/train/performance-kit/mobility-band/lower-body/', directSelectors: [] },
@@ -33,9 +41,10 @@ const darkRouteTargets = [
 ] as const;
 
 const darkRouteGroups = [
-  { name: 'core and utility routes', targets: darkRouteTargets.slice(0, 16) },
-  { name: 'Learn support routes', targets: darkRouteTargets.slice(16, 20) },
-  { name: 'Performance Kit routes', targets: darkRouteTargets.slice(20) },
+  { name: 'core and utility routes', targets: darkRouteTargets.slice(0, 10) },
+  { name: 'catalogue, training, and leadership routes', targets: darkRouteTargets.slice(10, 21) },
+  { name: 'Learn support routes', targets: darkRouteTargets.slice(21, 28) },
+  { name: 'Performance Kit routes', targets: darkRouteTargets.slice(28) },
 ] as const;
 
 const regressionRouteTargets = [
@@ -45,10 +54,17 @@ const regressionRouteTargets = [
   '/lead',
   '/settings',
   '/learn/articles',
-  '/start-here',
+  '/why-rucking',
+  '/contact',
+  '/newsletter',
+  '/social',
+  '/learn/after-action-reviews',
+  '/learn/after-action-reviews/aar-dublin-heavy-2015-06',
+  '/train/programming-principles',
+  '/train/workouts/all',
+  '/learn/knowledgebase/recommended-reading',
+  '/learn/knowledgebase/international-events',
   '/train/performance-kit',
-  '/train/performance-kit/mobility-band/upper-body/',
-  '/train/performance-kit/mobility-band/lower-body/',
   '/train/performance-kit/mobility-band/upper-body/push-up',
   '/train/performance-kit/mobility-band/lower-body/glute-bridge',
   '/train/performance-kit/ankle-wrap',
@@ -63,6 +79,9 @@ type MeasuredContrast = {
   fontSize: number;
   fontWeight: number;
   foreground: string;
+  selector: string;
+  tag: string;
+  text: string;
   threshold: number;
 };
 
@@ -215,8 +234,62 @@ async function measureContrasts(locator: Locator): Promise<MeasuredContrast[]> {
       + (0.0722 * linear(color.b))
     );
 
-    return elements.map((element) => {
+    return elements.flatMap((element) => {
+      if (!(element instanceof HTMLElement)) return [];
+      if (element.closest('.sr-only, [aria-hidden="true"]')) return [];
+
+      const rect = element.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return [];
+
+      let visibilityAncestor: Element | null = element;
+      while (visibilityAncestor) {
+        const visibilityStyle = getComputedStyle(visibilityAncestor);
+        if (
+          visibilityStyle.display === 'none'
+          || visibilityStyle.visibility === 'hidden'
+          || Number.parseFloat(visibilityStyle.opacity) <= 0.01
+        ) {
+          return [];
+        }
+        visibilityAncestor = visibilityAncestor.parentElement;
+      }
+
       const style = getComputedStyle(element);
+      const directText = [...element.childNodes]
+        .filter((node) => node.nodeType === Node.TEXT_NODE)
+        .map((node) => node.textContent?.replace(/\s+/g, ' ').trim() ?? '')
+        .filter(Boolean)
+        .join(' ');
+
+      const textCandidates: Array<{ foreground: string; text: string }> = [];
+      if (directText) {
+        textCandidates.push({ foreground: style.color, text: directText });
+      }
+
+      if (element instanceof HTMLInputElement) {
+        const inputType = element.type.toLowerCase();
+        if (!['hidden', 'checkbox', 'radio', 'range', 'color', 'file'].includes(inputType)) {
+          if (element.value) {
+            textCandidates.push({ foreground: style.color, text: element.value });
+          } else if (element.placeholder) {
+            textCandidates.push({ foreground: getComputedStyle(element, '::placeholder').color, text: element.placeholder });
+          }
+        }
+      } else if (element instanceof HTMLTextAreaElement) {
+        if (element.value) {
+          textCandidates.push({ foreground: style.color, text: element.value });
+        } else if (element.placeholder) {
+          textCandidates.push({ foreground: getComputedStyle(element, '::placeholder').color, text: element.placeholder });
+        }
+      } else if (element instanceof HTMLSelectElement) {
+        const selectedText = element.selectedOptions[0]?.textContent?.replace(/\s+/g, ' ').trim();
+        if (selectedText) {
+          textCandidates.push({ foreground: style.color, text: selectedText });
+        }
+      }
+
+      if (textCandidates.length === 0) return [];
+
       const backgrounds: Color[] = [];
       let ancestor: Element | null = element;
       while (ancestor) {
@@ -236,19 +309,29 @@ async function measureContrasts(locator: Locator): Promise<MeasuredContrast[]> {
       const parsedFontWeight = Number.parseInt(style.fontWeight, 10);
       const fontWeight = Number.isFinite(parsedFontWeight) ? parsedFontWeight : 400;
       const threshold = fontSize >= 24 || (fontSize >= 18.66 && fontWeight >= 700) ? 3 : 4.5;
-      const foreground = composite(parse(style.color), background);
-      const first = relativeLuminance(foreground);
-      const second = relativeLuminance(background);
-      const contrast = (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
+      const classes = [...element.classList].slice(0, 3).join('.');
+      const selector = element.id
+        ? `#${element.id}`
+        : `${element.tagName.toLowerCase()}${classes ? `.${classes}` : ''}`;
 
-      return {
-        background: `rgb(${Math.round(background.r)}, ${Math.round(background.g)}, ${Math.round(background.b)})`,
-        contrast,
-        fontSize,
-        fontWeight,
-        foreground: style.color,
-        threshold,
-      };
+      return textCandidates.map((candidate) => {
+        const foreground = composite(parse(candidate.foreground), background);
+        const first = relativeLuminance(foreground);
+        const second = relativeLuminance(background);
+        const contrast = (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
+
+        return {
+          background: `rgb(${Math.round(background.r)}, ${Math.round(background.g)}, ${Math.round(background.b)})`,
+          contrast,
+          fontSize,
+          fontWeight,
+          foreground: candidate.foreground,
+          selector,
+          tag: element.tagName.toLowerCase(),
+          text: candidate.text.slice(0, 120),
+          threshold,
+        };
+      });
     });
   });
 }
@@ -265,20 +348,19 @@ async function expectContrastPass(locator: Locator) {
   expect(measurement.contrast, JSON.stringify(measurement)).toBeGreaterThanOrEqual(measurement.threshold);
 }
 
-async function expectVisibleForegroundsPass(page: Page, route: string) {
-  const staleSecondary = page.locator('main .text-secondary:visible');
+async function expectVisibleTextPass(root: Locator, route: string) {
+  const staleSecondary = root.locator('.text-secondary:visible');
   await expect(staleSecondary, `${route}: visible legacy text-secondary foreground remains`).toHaveCount(0);
 
-  const mappedForegrounds = page.locator('main .text-foreground:visible');
-  await expect(mappedForegrounds.first(), `${route}: no visible semantic foreground target found`).toBeVisible();
+  const measurements = await measureContrasts(root.locator('*'));
+  expect(measurements.length, `${route}: no visible rendered text targets found`).toBeGreaterThan(0);
 
-  const measurements = await measureContrasts(mappedForegrounds);
-  for (const [index, measurement] of measurements.entries()) {
-    expect(
-      measurement.contrast,
-      `${route}: foreground ${index + 1}: ${JSON.stringify(measurement)}`,
-    ).toBeGreaterThanOrEqual(measurement.threshold);
-  }
+  const failures = measurements.filter((measurement) => measurement.contrast < measurement.threshold);
+  expect(
+    failures,
+    `${route}: rendered text contrast failures:
+${failures.map((failure) => JSON.stringify(failure)).join('\n')}`,
+  ).toEqual([]);
 }
 
 test.beforeEach(async ({ page }) => {
@@ -291,7 +373,7 @@ for (const group of darkRouteGroups) {
       await test.step(target.route, async () => {
         await page.goto(target.route, { waitUntil: 'networkidle' });
         await setTheme(page, 'dark');
-        await expectVisibleForegroundsPass(page, target.route);
+        await expectVisibleTextPass(page.locator('main'), target.route);
 
         for (const selector of target.directSelectors) {
           const element = page.locator(selector);
@@ -309,7 +391,7 @@ for (const theme of ['light', 'classic'] as const) {
       await test.step(route, async () => {
         await page.goto(route, { waitUntil: 'networkidle' });
         await setTheme(page, theme);
-        await expectVisibleForegroundsPass(page, route);
+        await expectVisibleTextPass(page.locator('main'), route);
       });
     }
   });
@@ -323,15 +405,7 @@ test('UX-001R Settings hidden panels are readable in every theme', async ({ page
 
       const panel = page.locator(`#${tab}-tab`);
       await expect(panel).toBeVisible();
-      await expect(panel.locator('.text-secondary:visible')).toHaveCount(0);
-
-      const measurements = await measureContrasts(panel.locator('.text-foreground:visible'));
-      for (const [index, measurement] of measurements.entries()) {
-        expect(
-          measurement.contrast,
-          `${theme}/${tab}: foreground ${index + 1}: ${JSON.stringify(measurement)}`,
-        ).toBeGreaterThanOrEqual(measurement.threshold);
-      }
+      await expectVisibleTextPass(panel, `${theme}/settings?tab=${tab}`);
     }
   }
 });
@@ -421,6 +495,29 @@ test('UX-001 affected interactive headings retain passing hover and focus states
   const articleLink = page.locator('article h2 a').first();
   await articleLink.hover();
   await expectContrastPass(articleLink);
+});
+
+test('UX-001R textual accent hover states retain passing contrast', async ({ page }) => {
+  await page.goto('/train/testing', { waitUntil: 'networkidle' });
+  await setTheme(page, 'dark');
+  const pill = page.locator('main a[href^="/train/testing/"]').first();
+  await expect(pill).toBeVisible();
+  await pill.hover();
+  await expectContrastPass(pill.locator('span').last());
+
+  await page.goto('/train/workouts/essential-basics', { waitUntil: 'networkidle' });
+  await setTheme(page, 'dark');
+  const shareLink = page.locator('.rr-share-buttons a').first();
+  await expect(shareLink).toBeVisible();
+  await shareLink.hover();
+  await expectContrastPass(shareLink);
+
+  await page.goto('/lead/ruck-clubs-on-social-media', { waitUntil: 'networkidle' });
+  await setTheme(page, 'dark');
+  const secondaryAction = page.locator('.btn-secondary').first();
+  await expect(secondaryAction).toBeVisible();
+  await secondaryAction.hover();
+  await expectContrastPass(secondaryAction);
 });
 
 test('UX-001 Light and Classic keep the established brand hover color', async ({ page }, testInfo) => {

@@ -65,7 +65,7 @@ function getParticipantsCount(a: any): string {
     <nav class="mb-8">
       <a 
         href="/learn/after-action-reviews/archive" 
-        class="inline-flex items-center text-red-800 hover:text-red-900 font-medium"
+        class="inline-flex items-center text-accent-text hover:underline font-medium"
       >
         <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
@@ -81,55 +81,55 @@ function getParticipantsCount(a: any): string {
           {new Date(aarAsserted.date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
         </span>
       </div>
-      <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">{aarAsserted.title}</h1>
-      <p class="text-lg text-gray-600">
-        By <span class="font-medium text-red-800">{aarAsserted.author}</span>
+      <h1 class="text-3xl md:text-4xl font-bold text-foreground mb-4">{aarAsserted.title}</h1>
+      <p class="text-lg text-muted-foreground">
+        By <span class="font-medium text-accent-text">{aarAsserted.author}</span>
       </p>
     </header>
 
     <!-- Quick Stats - Optional Fields Grid -->
     {(aarAsserted.distance !== undefined || aarAsserted.duration !== undefined || aarAsserted.individualWeight !== undefined || aarAsserted.load !== undefined || aarAsserted.participantsStarted !== undefined || aarAsserted.participantsCompleted !== undefined || aarAsserted.participants !== undefined || aarAsserted.classNumber !== undefined || aarAsserted.originalText !== undefined) && (
-      <div class="bg-gray-50 rounded-lg p-6 mb-8">
+      <div class="bg-panel border border-border rounded-lg p-6 mb-8">
         {aarAsserted.originalText && (
-          <div class="mb-4 pb-4 border-b border-gray-200">
-            <p class="text-sm text-gray-500 mb-1">Original Notes</p>
-            <p class="text-gray-700 whitespace-pre-wrap">{aarAsserted.originalText}</p>
+          <div class="mb-4 pb-4 border-b border-border">
+            <p class="text-sm text-muted-foreground mb-1">Original Notes</p>
+            <p class="text-foreground whitespace-pre-wrap">{aarAsserted.originalText}</p>
           </div>
         )}
         <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
           {aarAsserted.classNumber && (
             <div class="text-center">
-              <p class="text-sm text-gray-500 mb-1">Class</p>
-              <p class="text-lg font-bold text-red-800">{aarAsserted.classNumber}</p>
+              <p class="text-sm text-muted-foreground mb-1">Class</p>
+              <p class="text-lg font-bold text-accent-text">{aarAsserted.classNumber}</p>
             </div>
           )}
           {aarAsserted.participantsStarted !== undefined || aarAsserted.participantsCompleted !== undefined || aarAsserted.participants !== undefined ? (
             <div class="text-center">
-              <p class="text-sm text-gray-500 mb-1">Participants</p>
-              <p class="text-2xl font-bold text-red-800">{getParticipantsCount(aarAsserted)}</p>
+              <p class="text-sm text-muted-foreground mb-1">Participants</p>
+              <p class="text-2xl font-bold text-accent-text">{getParticipantsCount(aarAsserted)}</p>
             </div>
           ) : null}
           {aarAsserted.distance !== undefined && (
             <div class="text-center">
-              <p class="text-sm text-gray-500 mb-1">Distance</p>
-              <p class="text-2xl font-bold text-red-800">{aarAsserted.distance}<span class="text-base font-normal text-gray-600"> km</span></p>
+              <p class="text-sm text-muted-foreground mb-1">Distance</p>
+              <p class="text-2xl font-bold text-accent-text">{aarAsserted.distance}<span class="text-base font-normal text-muted-foreground"> km</span></p>
             </div>
           )}
           {(aarAsserted.individualWeight !== undefined || aarAsserted.load !== undefined) && (
             <div class="text-center">
-              <p class="text-sm text-gray-500 mb-1">Weight</p>
-              <p class="text-2xl font-bold text-red-800">{formatWeight(aarAsserted.individualWeight || aarAsserted.load, aarAsserted.individualWeightUnit)}</p>
+              <p class="text-sm text-muted-foreground mb-1">Weight</p>
+              <p class="text-2xl font-bold text-accent-text">{formatWeight(aarAsserted.individualWeight || aarAsserted.load, aarAsserted.individualWeightUnit)}</p>
             </div>
           )}
           {aarAsserted.duration !== undefined && (
             <div class="text-center">
-              <p class="text-sm text-gray-500 mb-1">Duration</p>
-              <p class="text-2xl font-bold text-red-800">{formatDuration(aarAsserted.duration)}</p>
+              <p class="text-sm text-muted-foreground mb-1">Duration</p>
+              <p class="text-2xl font-bold text-accent-text">{formatDuration(aarAsserted.duration)}</p>
             </div>
           )}
         </div>
-        <div class="mt-4 pt-4 border-t border-gray-200">
-          <p class="text-gray-700">
+        <div class="mt-4 pt-4 border-t border-border">
+          <p class="text-foreground">
             <span class="font-medium">Conditions:</span> {aarAsserted.conditions}
           </p>
         </div>
@@ -140,16 +140,16 @@ function getParticipantsCount(a: any): string {
     <article class="space-y-8">
       <!-- What Was Planned -->
       <section>
-        <h2 class="text-2xl font-bold text-red-800 mb-4 flex items-center">
-          <span class="w-8 h-8 bg-red-100 rounded-full flex items-center justify-center text-red-800 text-sm mr-3">1</span>
+        <h2 class="text-2xl font-bold text-accent-text mb-4 flex items-center">
+          <span class="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center text-accent-text text-sm mr-3">1</span>
           What Was Planned
         </h2>
-        <div class="bg-white border border-gray-200 rounded-lg p-6">
+        <div class="bg-panel border border-border rounded-lg p-6">
           <ul class="space-y-3">
             {aarAsserted.planned.map((item: string, index: number) => (
               <li class="flex items-start">
-                <span class="text-red-800 font-medium mr-3">{index + 1}.</span>
-                <span class="text-gray-700">{item}</span>
+                <span class="text-accent-text font-medium mr-3">{index + 1}.</span>
+                <span class="text-foreground">{item}</span>
               </li>
             ))}
           </ul>
@@ -158,16 +158,16 @@ function getParticipantsCount(a: any): string {
       
       <!-- What Actually Happened -->
       <section>
-        <h2 class="text-2xl font-bold text-red-800 mb-4 flex items-center">
-          <span class="w-8 h-8 bg-red-100 rounded-full flex items-center justify-center text-red-800 text-sm mr-3">2</span>
+        <h2 class="text-2xl font-bold text-accent-text mb-4 flex items-center">
+          <span class="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center text-accent-text text-sm mr-3">2</span>
           What Actually Happened
         </h2>
-        <div class="bg-white border border-gray-200 rounded-lg p-6">
+        <div class="bg-panel border border-border rounded-lg p-6">
           <ul class="space-y-3">
             {aarAsserted.actual.map((item: string, index: number) => (
               <li class="flex items-start">
-                <span class="text-red-800 font-medium mr-3">{index + 1}.</span>
-                <span class="text-gray-700">{item}</span>
+                <span class="text-accent-text font-medium mr-3">{index + 1}.</span>
+                <span class="text-foreground">{item}</span>
               </li>
             ))}
           </ul>
@@ -177,7 +177,7 @@ function getParticipantsCount(a: any): string {
       <!-- What Went Well -->
       <section>
         <h2 class="text-2xl font-bold text-green-700 mb-4 flex items-center">
-          <span class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center text-green-700 text-sm mr-3">3</span>
+          <span class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center text-green-800 text-sm mr-3">3</span>
           What Went Well
         </h2>
         <div class="bg-green-50 border border-green-200 rounded-lg p-6">
@@ -187,7 +187,7 @@ function getParticipantsCount(a: any): string {
                 <svg class="w-5 h-5 text-green-600 mr-3 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                <span class="text-gray-700">{item}</span>
+                <span class="text-green-900">{item}</span>
               </li>
             ))}
           </ul>
@@ -207,7 +207,7 @@ function getParticipantsCount(a: any): string {
                 <svg class="w-5 h-5 text-amber-600 mr-3 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                 </svg>
-                <span class="text-gray-700">{item}</span>
+                <span class="text-amber-900">{item}</span>
               </li>
             ))}
           </ul>
@@ -216,18 +216,18 @@ function getParticipantsCount(a: any): string {
       
       <!-- Lessons Learned -->
       <section>
-        <h2 class="text-2xl font-bold text-primary mb-4 flex items-center">
-          <span class="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center text-primary text-sm mr-3">5</span>
+        <h2 class="text-2xl font-bold text-accent-text mb-4 flex items-center">
+          <span class="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center text-accent-text text-sm mr-3">5</span>
           Lessons Learned
         </h2>
         <div class="bg-primary/5 border border-primary/10 rounded-lg p-6">
           <ul class="space-y-3">
             {aarAsserted.lessonsLearned.map((item: string, index: number) => (
               <li class="flex items-start">
-                <span class="w-6 h-6 bg-primary/10 rounded-full flex items-center justify-center text-primary text-xs font-bold mr-3 flex-shrink-0">
+                <span class="w-6 h-6 bg-primary/10 rounded-full flex items-center justify-center text-accent-text text-xs font-bold mr-3 flex-shrink-0">
                   {index + 1}
                 </span>
-                <span class="text-gray-700">{item}</span>
+                <span class="text-foreground">{item}</span>
               </li>
             ))}
           </ul>
@@ -236,32 +236,32 @@ function getParticipantsCount(a: any): string {
     </article>
 
     <!-- Footer Navigation -->
-    <nav class="mt-12 pt-8 border-t border-gray-200">
+    <nav class="mt-12 pt-8 border-t border-border">
       <div class="flex flex-wrap justify-center gap-4">
         <a 
           href="/learn/after-action-reviews/archive" 
-          class="inline-flex items-center text-red-800 hover:text-red-900 font-medium"
+          class="inline-flex items-center text-accent-text hover:underline font-medium"
         >
           <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
           </svg>
           Back to Archive
         </a>
-        <span class="text-gray-300">|</span>
+        <span class="text-muted-300" aria-hidden="true">|</span>
         {allowPublicSubmissions ? (
           <>
             <a 
               href="/learn/after-action-reviews/submit" 
-              class="text-red-800 hover:text-red-900 font-medium"
+              class="text-accent-text hover:underline font-medium"
             >
               Submit Your AAR
             </a>
-            <span class="text-gray-300">|</span>
+            <span class="text-muted-300" aria-hidden="true">|</span>
           </>
         ) : null}
         <a 
           href="/learn/after-action-reviews" 
-          class="text-red-800 hover:text-red-900 font-medium"
+          class="text-accent-text hover:underline font-medium"
         >
           AAR Overview
         </a>

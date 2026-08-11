@@ -41,8 +41,8 @@ import { site } from '@/data/site';
             </h2>
             <div class="flex flex-wrap gap-3 mt-1 text-xs text-muted-foreground">
               {ev.typicalDates && <span>{ev.typicalDates}</span>}
-              {ev.difficulty && <span class="px-2 py-1 bg-gray-100 rounded">{ev.difficulty}</span>}
-              {ev.challengeGrade && <span class="px-2 py-1 bg-primary/10 text-primary rounded">{ev.challengeGrade}</span>}
+              {ev.difficulty && <span class="px-2 py-1 bg-panel border border-border rounded">{ev.difficulty}</span>}
+              {ev.challengeGrade && <span class="px-2 py-1 bg-primary/10 text-accent-text rounded">{ev.challengeGrade}</span>}
             </div>
           </div>
           <p class="text-sm text-muted-foreground">{ev.summary}</p>
@@ -59,7 +59,7 @@ import { site } from '@/data/site';
                 href={ev.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="text-primary hover:underline text-sm mt-3 inline-block"
+                class="text-accent-text hover:underline text-sm mt-3 inline-block"
                 aria-label={`Visit official ${ev.name} website`}
               >
                 Visit event website ->

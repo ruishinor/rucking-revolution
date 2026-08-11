@@ -180,7 +180,8 @@
 }
 
 .wow-generator-v9 .preview-section {
-  background: linear-gradient(160deg, #1c0606 0%, #0f0303 100%);
+  background-color: #1c0606;
+  background-image: linear-gradient(160deg, #1c0606 0%, #0f0303 100%);
   border: 1px solid #5a1515;
   border-radius: 8px;
   padding: 16px;
@@ -209,7 +210,7 @@
 
 .wow-generator-v9 #seed-info {
   margin: 0;
-  color: #9a6060;
+  color: #b08080;
   font-size: 0.75rem;
   letter-spacing: 0.02em;
   font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
@@ -246,7 +247,8 @@
 }
 
 .wow-generator-v9 .wow-card {
-  background: linear-gradient(160deg, #200909, #140404 70%);
+  background-color: #200909;
+  background-image: linear-gradient(160deg, #200909, #140404 70%);
   border: 1px solid #6b1e1e;
   border-radius: 8px;
   padding: 14px;

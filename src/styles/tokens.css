@@ -5,6 +5,7 @@ html[data-theme="classic"] {
   /* Brand palette */
   --rr-color-primary: #8a1e1e;
   --rr-color-primary-dark: #651515;
+  --rr-color-accent-text: #8a1e1e;
   --rr-color-emphasis-surface: #11161a;
   --rr-color-emphasis-foreground: #ffffff;
   --rr-color-emphasis-muted: #a8b5c2;
@@ -70,6 +71,7 @@ html[data-theme="light"] {
 
   --rr-color-primary: #9a4332;
   --rr-color-primary-dark: #7a3226;
+  --rr-color-accent-text: #9a4332;
   --rr-color-emphasis-surface: #1f2a2f;
   --rr-color-emphasis-foreground: #fffdf8;
   --rr-color-emphasis-muted: #d9cec0;
@@ -116,6 +118,7 @@ html[data-theme="dark"] {
 
   --rr-color-primary: #b95648;
   --rr-color-primary-dark: #974237;
+  --rr-color-accent-text: #da8778;
   --rr-color-emphasis-surface: #0f1418;
   --rr-color-emphasis-foreground: #edf1f3;
   --rr-color-emphasis-muted: #b6c0c5;

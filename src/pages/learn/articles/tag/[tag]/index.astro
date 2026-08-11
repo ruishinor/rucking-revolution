@@ -71,7 +71,7 @@ const pageDescription = `Explore our collection of ${displayTag.toLowerCase()} a
       <div class="mb-6 flex flex-wrap gap-2 justify-center">
         <a 
           href="/learn/articles" 
-          class="px-4 py-2 text-sm font-medium border transition-colors card-border bg-surface text-muted-foreground border-border hover:border-primary hover:text-primary"
+          class="px-4 py-2 text-sm font-medium border transition-colors card-border bg-surface text-muted-foreground border-border hover:border-primary hover:text-accent-text"
         >
           ALL
         </a>
@@ -79,7 +79,7 @@ const pageDescription = `Explore our collection of ${displayTag.toLowerCase()} a
           <a 
             href={`/learn/articles/tag/${t}`} 
             class={`px-4 py-2 text-sm font-medium border transition-colors card-border
-              ${currentTag === t ? 'bg-primary text-white border-primary' : 'bg-surface text-muted-foreground border-border hover:border-primary hover:text-primary'}`}
+              ${currentTag === t ? 'bg-primary text-white border-primary' : 'bg-surface text-muted-foreground border-border hover:border-primary hover:text-accent-text'}`}
           >
             {t.toUpperCase()}
           </a>
@@ -100,7 +100,7 @@ const pageDescription = `Explore our collection of ${displayTag.toLowerCase()} a
               </a>
             ) : (
               <a href={`/learn/articles/${article.slug}`} class="mb-0 block">
-                <div class="w-full h-48 bg-muted flex items-center justify-center">
+                <div class="w-full h-48 bg-muted-50 flex items-center justify-center">
                   <span class="text-muted-foreground text-sm font-mono">NO IMAGE</span>
                 </div>
               </a>
@@ -124,7 +124,7 @@ const pageDescription = `Explore our collection of ${displayTag.toLowerCase()} a
         {paginatedArticles.length === 0 && (
           <div class="col-span-full text-center py-12">
             <p class="text-muted-foreground">No articles found for this category.</p>
-            <a href="/learn/articles" class="mt-4 inline-block text-primary hover:underline">Browse All Articles</a>
+            <a href="/learn/articles" class="mt-4 inline-block text-accent-text hover:underline">Browse All Articles</a>
           </div>
         )}
       </div>
@@ -135,7 +135,7 @@ const pageDescription = `Explore our collection of ${displayTag.toLowerCase()} a
             <a 
               href={page === 1 ? `/learn/articles/tag/${currentTag}` : `/learn/articles/tag/${currentTag}/${page}`} 
               class={`px-4 py-2 text-sm font-medium border transition-colors card-border
-                ${page === currentPage ? 'bg-primary text-white border-primary' : 'bg-surface text-muted-foreground border-border hover:border-primary hover:text-primary'}`}
+                ${page === currentPage ? 'bg-primary text-white border-primary' : 'bg-surface text-muted-foreground border-border hover:border-primary hover:text-accent-text'}`}
             >
               {page}
             </a>

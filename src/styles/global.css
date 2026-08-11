@@ -16,6 +16,7 @@
 @theme inline {
   --color-primary: var(--rr-color-primary);
   --color-primary-dark: var(--rr-color-primary-dark);
+  --color-accent-text: var(--rr-color-accent-text);
   /* Deprecated compatibility utility; do not use for new foregrounds or surfaces. */
   --color-secondary: var(--rr-color-secondary);
   --color-emphasis-surface: var(--rr-color-emphasis-surface);
@@ -218,7 +219,7 @@
   }
 
   .rr-support-link {
-    color: var(--rr-color-primary);
+    color: var(--rr-color-accent-text);
     font-weight: 600;
   }
 
@@ -267,7 +268,7 @@
   .btn-secondary {
     border-color: var(--rr-color-primary);
     background-color: transparent;
-    color: var(--rr-color-primary);
+    color: var(--rr-color-accent-text);
   }
 
   .btn-secondary:hover {
@@ -374,7 +375,7 @@
   }
 
   .stamp-primary {
-    color: var(--rr-color-primary);
+    color: var(--rr-color-accent-text);
     border-color: var(--rr-color-primary);
   }
 
@@ -391,7 +392,7 @@
   .section-marker {
     font-family: var(--rr-font-mono);
     font-size: 0.875rem;
-    color: var(--rr-color-primary);
+    color: var(--rr-color-accent-text);
     letter-spacing: 0.1em;
   }
 
@@ -426,7 +427,7 @@
     font-weight: 700;
     letter-spacing: 0.18em;
     text-transform: uppercase;
-    color: var(--rr-color-primary);
+    color: var(--rr-color-accent-text);
   }
 
   #cookie-consent .eyebrow {
@@ -521,7 +522,7 @@
   }
 
   .prose :where(a) {
-    color: var(--rr-color-primary);
+    color: var(--rr-color-accent-text);
     font-weight: 600;
   }
 

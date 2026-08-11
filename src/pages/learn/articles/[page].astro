@@ -69,14 +69,14 @@ const pageDescription = `Explore our collection of articles on rucking, leadersh
       <div class="mb-6 flex flex-wrap gap-2 justify-center">
         <a 
           href="/learn/articles" 
-          class="px-4 py-2 text-sm font-medium border transition-colors card-border bg-surface text-muted-foreground border-border hover:border-primary hover:text-primary"
+          class="px-4 py-2 text-sm font-medium border transition-colors card-border bg-surface text-muted-foreground border-border hover:border-primary hover:text-accent-text"
         >
           ALL
         </a>
         {allTags.map(tag => (
           <a 
             href={`/learn/articles/tag/${tag}`} 
-            class="px-4 py-2 text-sm font-medium border transition-colors card-border bg-surface text-muted-foreground border-border hover:border-primary hover:text-primary"
+            class="px-4 py-2 text-sm font-medium border transition-colors card-border bg-surface text-muted-foreground border-border hover:border-primary hover:text-accent-text"
           >
             {tag.toUpperCase()}
           </a>
@@ -97,7 +97,7 @@ const pageDescription = `Explore our collection of articles on rucking, leadersh
               </a>
             ) : (
               <a href={`/learn/articles/${article.slug}`} class="mb-0 block">
-                <div class="w-full h-48 bg-muted flex items-center justify-center">
+                <div class="w-full h-48 bg-muted-50 flex items-center justify-center">
                   <span class="text-muted-foreground text-sm font-mono">NO IMAGE</span>
                 </div>
               </a>
@@ -124,7 +124,7 @@ const pageDescription = `Explore our collection of articles on rucking, leadersh
           {currentPage > 1 && (
             <a 
               href={currentPage === 2 ? '/learn/articles' : `/learn/articles/${currentPage - 1}`} 
-              class="px-4 py-2 text-sm font-medium border transition-colors card-border bg-surface text-muted-foreground border-border hover:border-primary hover:text-primary"
+              class="px-4 py-2 text-sm font-medium border transition-colors card-border bg-surface text-muted-foreground border-border hover:border-primary hover:text-accent-text"
             >
               Previous
             </a>
@@ -133,7 +133,7 @@ const pageDescription = `Explore our collection of articles on rucking, leadersh
             <a 
               href={page === 1 ? '/learn/articles' : `/learn/articles/${page}`} 
               class={`px-4 py-2 text-sm font-medium border transition-colors card-border
-                ${page === currentPage ? 'bg-primary text-white border-primary' : 'bg-surface text-muted-foreground border-border hover:border-primary hover:text-primary'}`}
+                ${page === currentPage ? 'bg-primary text-white border-primary' : 'bg-surface text-muted-foreground border-border hover:border-primary hover:text-accent-text'}`}
             >
               {page}
             </a>
@@ -141,7 +141,7 @@ const pageDescription = `Explore our collection of articles on rucking, leadersh
           {currentPage < totalPages && (
             <a 
               href={`/learn/articles/${currentPage + 1}`} 
-              class="px-4 py-2 text-sm font-medium border transition-colors card-border bg-surface text-muted-foreground border-border hover:border-primary hover:text-primary"
+              class="px-4 py-2 text-sm font-medium border transition-colors card-border bg-surface text-muted-foreground border-border hover:border-primary hover:text-accent-text"
             >
               Next
             </a>

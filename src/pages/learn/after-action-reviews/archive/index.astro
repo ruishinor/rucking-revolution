@@ -49,7 +49,7 @@ function getParticipantsCount(aar: typeof approvedAARs[0]): string {
       <header class="mb-12">
         <a 
           href="/learn/after-action-reviews" 
-          class="inline-flex items-center text-primary hover:text-primary-dark font-medium mb-4"
+          class="inline-flex items-center text-accent-text hover:underline font-medium mb-4"
         >
           <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
@@ -69,7 +69,7 @@ function getParticipantsCount(aar: typeof approvedAARs[0]): string {
           {years.map((year) => (
             <section>
               <h2 class="text-2xl font-heading text-foreground mb-6 flex items-center">
-                <span class="bg-primary/10 text-primary border border-primary/20 px-3 py-1 rounded mr-3 font-heading">{year}</span>
+                <span class="bg-primary/10 text-accent-text border border-primary/20 px-3 py-1 rounded mr-3 font-heading">{year}</span>
                 <span class="text-muted text-lg">{groupedByYear[year].length} {groupedByYear[year].length === 1 ? 'entry' : 'entries'}</span>
               </h2>
               
@@ -166,25 +166,25 @@ function getParticipantsCount(aar: typeof approvedAARs[0]): string {
         <div class="flex flex-wrap justify-center gap-4">
           <a 
             href="/learn/after-action-reviews" 
-            class="text-primary hover:text-primary-dark font-medium"
+            class="text-accent-text hover:underline font-medium"
           >
             &larr; AAR Overview
           </a>
-          <span class="text-border">|</span>
+          <span class="text-border" aria-hidden="true">|</span>
           {allowPublicSubmissions ? (
             <>
               <a 
                 href="/learn/after-action-reviews/submit" 
-                class="text-primary hover:text-primary-dark font-medium"
+                class="text-accent-text hover:underline font-medium"
               >
                 Submit an AAR
               </a>
-              <span class="text-border">|</span>
+              <span class="text-border" aria-hidden="true">|</span>
             </>
           ) : null}
           <a 
             href="/learn" 
-            class="text-primary hover:text-primary-dark font-medium"
+            class="text-accent-text hover:underline font-medium"
           >
             Back to Learn
           </a>

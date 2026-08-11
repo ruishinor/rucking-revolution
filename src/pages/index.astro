@@ -135,7 +135,7 @@ const pillars = [
           <span class="stamp stamp-primary mb-6">START HERE</span>
           <h1 class="hero-title">
             RUCK WITH<br/>
-            <span class="text-primary">PURPOSE</span>
+            <span class="text-accent-text">PURPOSE</span>
           </h1>
           <p class="hero-deck">
             Train for life, stay fit into old age, build your community and join crews worldwide.
@@ -188,9 +188,9 @@ const pillars = [
             class="card-notch p-8 group focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary"
           >
             <span class="label-mono block mb-2">{pillar.label}</span>
-            <h3 class="text-4xl font-heading text-foreground mb-4 group-hover:text-primary group-focus:text-primary transition-colors">{pillar.title}</h3>
+            <h3 class="text-4xl font-heading text-foreground mb-4 group-hover:text-heading-hover group-focus:text-heading-hover transition-colors">{pillar.title}</h3>
             <p class="text-muted-foreground text-sm leading-relaxed">{pillar.description}</p>
-            <div class="mt-6 text-primary opacity-0 group-hover:opacity-100 group-focus:opacity-100 transition-opacity flex items-center gap-2">
+            <div class="mt-6 text-accent-text opacity-0 group-hover:opacity-100 group-focus:opacity-100 transition-opacity flex items-center gap-2">
               <span class="text-sm font-heading tracking-wider">ENTER</span>
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
@@ -341,7 +341,7 @@ const pillars = [
               <span class="w-px h-3 bg-border"></span>
               <span class="label-mono">{article.readingTime} MIN</span>
             </div>
-            <h3 class="text-xl font-heading text-foreground mb-3 group-hover:text-primary transition-colors">
+            <h3 class="text-xl font-heading text-foreground mb-3 group-hover:text-heading-hover transition-colors">
               <a href={`/learn/articles/${article.slug}`}>{article.title}</a>
             </h3>
             <p class="text-muted-foreground text-sm line-clamp-3 mb-4">{article.excerpt}</p>
@@ -399,7 +399,7 @@ const pillars = [
   <section class="recruit-section">
     <div class="recruit-bg"></div>
     <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20 text-center">
-      <span class="stamp stamp-primary mb-6">NEWSLETTER</span>
+      <span class="stamp text-emphasis-foreground border-primary mb-6">NEWSLETTER</span>
       <h2 class="text-3xl md:text-4xl font-heading text-white mb-4">JOIN THE MOVEMENT</h2>
       <p class="homepage-newsletter-copy text-base font-serif mb-8 max-w-lg mx-auto">
         Stay close to new guides, training notes, community stories, and practical tools from the rucking world.
