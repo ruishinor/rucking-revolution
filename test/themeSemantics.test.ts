@@ -92,7 +92,6 @@ describe('theme semantic API', () => {
       ['pages/learn/after-action-reviews/index.astro', { count: 1, reason: 'White action button is intentionally paired with the fixed red AAR CTA surface.' }],
       ['pages/library/[slug].astro', { count: 25, reason: 'Unpublished Product detail route is protected for UX-004/UX-006 and has no generated public path.' }],
       ['pages/red-rucker/[episode].astro', { count: 30, reason: 'Red Rucker episode styling/publication is protected for UX-005/UX-007.' }],
-      ['pages/red-rucker/index.astro', { count: 30, reason: 'Red Rucker landing theme remediation belongs to UX-005.' }],
       ['pages/style-guide.astro', { count: 3, reason: 'Non-production gated style guide is outside public UX-001R remediation.' }],
     ]);
     const pattern = /(?:text-gray-\d+|bg-gray-\d+(?:\/\d+)?|border-gray-\d+|text-black|bg-white(?:\/\d+)?)/g;
@@ -123,7 +122,6 @@ describe('theme semantic API', () => {
       ['pages/lead/crew-tactics/index.astro', { count: 5, reason: 'Crew Tactics content redirects while its feature flag is disabled.' }],
       ['pages/library/[slug].astro', { count: 5, reason: 'Unpublished Product detail route is protected for UX-004/UX-006.' }],
       ['pages/red-rucker/[episode].astro', { count: 3, reason: 'Protected for UX-005/UX-007.' }],
-      ['pages/red-rucker/index.astro', { count: 4, reason: 'Protected for UX-005/UX-007.' }],
       ['pages/routes/[slug].astro', { count: 2, reason: 'Feature-disabled Routes content is not rendered; publication boundary work belongs to UX-007.' }],
       ['pages/routes/index.astro', { count: 1, reason: 'Feature-disabled Routes content is not rendered; publication boundary work belongs to UX-007.' }],
       ['pages/start-here/index.astro', { count: 3, reason: 'Primary is used on SVG icons, a non-text role that already clears the 3:1 Dark threshold.' }],

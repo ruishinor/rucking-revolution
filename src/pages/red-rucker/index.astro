@@ -12,15 +12,15 @@ const featuredComic = comics[0];
   description="Follow Red Rucker's adventures in leadership and community building. Each episode delivers valuable insights through engaging storytelling."
   currentPage="/red-rucker"
 >
-  <div class="bg-white py-16">
+  <div class="bg-surface py-16">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <!-- Header Section -->
       <div class="text-center mb-12">
-        <h1 class="text-4xl font-extrabold text-gray-900 mb-4">Red Rucker</h1>
-        <p class="text-lg text-gray-600 max-w-3xl mx-auto">
+        <h1 class="text-4xl font-extrabold text-foreground mb-4">Red Rucker</h1>
+        <p class="text-lg text-muted-foreground max-w-3xl mx-auto">
           Follow the adventures and lessons of Red Rucker as he navigates the challenges of rucking leadership and community building. Each episode delivers valuable insights through engaging storytelling.
         </p>
-        <div class="mt-6 flex items-center justify-center gap-4 text-sm text-gray-500">
+        <div class="mt-6 flex items-center justify-center gap-4 text-sm text-muted-foreground">
           <span>{comics.length} Episodes Available</span>
           <span>•</span>
           <span>New episodes regularly</span>
@@ -31,7 +31,7 @@ const featuredComic = comics[0];
         <div>
           <!-- Featured Episode -->
           {featuredComic && (
-            <div class="mb-16 bg-gray-50 rounded-xl overflow-hidden shadow-lg">
+            <div class="mb-16 bg-panel rounded-xl overflow-hidden shadow-lg">
               <div class="md:flex">
                 <div class="md:w-1/2">
                   <a href={`/red-rucker/${featuredComic.episode}`}>
@@ -43,18 +43,18 @@ const featuredComic = comics[0];
                   </a>
                 </div>
                 <div class="md:w-1/2 p-8 flex flex-col justify-center">
-                  <span class="text-sm font-medium text-primary mb-2">Featured Episode</span>
-                  <h2 class="text-2xl font-bold text-gray-900 mb-2">
+                  <span class="text-sm font-medium text-accent-text mb-2">Featured Episode</span>
+                  <h2 class="text-2xl font-bold text-foreground mb-2">
                     Episode {featuredComic.episode}: {featuredComic.title}
                   </h2>
-                  <p class="text-gray-600 mb-4">{featuredComic.caption}</p>
-                  <div class="bg-white p-4 rounded-lg border-l-4 border-primary">
-                    <span class="text-sm font-semibold text-gray-700">Lesson: </span>
-                    <span class="text-sm text-gray-600">{featuredComic.lesson}</span>
+                  <p class="text-muted-foreground mb-4">{featuredComic.caption}</p>
+                  <div class="bg-surface p-4 rounded-lg border-l-4 border-primary">
+                    <span class="text-sm font-semibold text-muted-foreground">Lesson: </span>
+                    <span class="text-sm text-muted-foreground">{featuredComic.lesson}</span>
                   </div>
                   <a 
                     href={`/red-rucker/${featuredComic.episode}`}
-                    class="mt-6 inline-flex items-center text-primary hover:text-primary/80 font-medium"
+                    class="mt-6 inline-flex items-center text-accent-text hover:text-accent-text/80 font-medium"
                   >
                     Read Episode →
                   </a>
@@ -64,12 +64,12 @@ const featuredComic = comics[0];
           )}
 
           <!-- All Episodes Grid -->
-          <h2 class="text-2xl font-bold text-gray-900 mb-8">All Episodes</h2>
+          <h2 class="text-2xl font-bold text-foreground mb-8">All Episodes</h2>
           <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
             {comics.map((comic) => (
               <a 
                 href={`/red-rucker/${comic.episode}`} 
-                class="group bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1"
+                class="group bg-panel rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1"
               >
                 <div class="relative overflow-hidden">
                   <img
@@ -83,17 +83,17 @@ const featuredComic = comics[0];
                   </div>
                 </div>
                 <div class="p-6">
-                  <h3 class="text-lg font-semibold text-gray-900 group-hover:text-primary transition-colors">
+                  <h3 class="text-lg font-semibold text-foreground group-hover:text-accent-text transition-colors">
                     {comic.title}
                   </h3>
-                  <p class="mt-2 text-sm text-gray-600 line-clamp-2">
+                  <p class="mt-2 text-sm text-muted-foreground line-clamp-2">
                     {comic.caption}
                   </p>
-                  <div class="mt-4 pt-4 border-t border-gray-100">
-                    <span class="text-xs font-medium text-gray-500 uppercase tracking-wide">
+                  <div class="mt-4 pt-4 border-t border-border">
+                    <span class="text-xs font-medium text-muted-foreground uppercase tracking-wide">
                       Lesson
                     </span>
-                    <p class="mt-1 text-sm text-gray-700 line-clamp-2">
+                    <p class="mt-1 text-sm text-muted-foreground line-clamp-2">
                       {comic.lesson}
                     </p>
                   </div>
@@ -104,36 +104,36 @@ const featuredComic = comics[0];
         </div>
       ) : (
         <div class="mb-12 text-center">
-          <div class="bg-white p-12 rounded-xl shadow-lg inline-block">
+          <div class="bg-panel p-12 rounded-xl shadow-lg inline-block">
             <h2 class="text-2xl font-bold mb-2">Red Rucker — Coming Soon</h2>
-            <p class="text-gray-600">We're temporarily hiding individual episodes. Check back soon.</p>
+            <p class="text-muted-foreground">We're temporarily hiding individual episodes. Check back soon.</p>
           </div>
         </div>
       )}
 
       <!-- Cross-Reference Section -->
-      <div class="mt-16 bg-gray-50 rounded-xl p-8">
-        <h3 class="text-xl font-bold text-gray-900 mb-4">Continue Your Journey</h3>
+      <div class="mt-16 bg-panel rounded-xl p-8">
+        <h3 class="text-xl font-bold text-foreground mb-4">Continue Your Journey</h3>
         <div class="grid gap-6 sm:grid-cols-3">
-          <a href="/learn" class="flex items-center gap-3 p-4 bg-white rounded-lg hover:shadow-md transition-shadow">
+          <a href="/learn" class="flex items-center gap-3 p-4 bg-surface rounded-lg hover:shadow-md transition-shadow">
             <span class="text-2xl" role="img" aria-label="Library">📚</span>
             <div>
-              <span class="font-medium text-gray-900">Learn</span>
-              <p class="text-sm text-gray-600">Explore articles and guides</p>
+              <span class="font-medium text-foreground">Learn</span>
+              <p class="text-sm text-muted-foreground">Explore articles and guides</p>
             </div>
           </a>
-          <a href="/train" class="flex items-center gap-3 p-4 bg-white rounded-lg hover:shadow-md transition-shadow">
+          <a href="/train" class="flex items-center gap-3 p-4 bg-surface rounded-lg hover:shadow-md transition-shadow">
             <span class="text-2xl">🏋️</span>
             <div>
-              <span class="font-medium text-gray-900">Train</span>
-              <p class="text-sm text-gray-600">Build your rucking fitness</p>
+              <span class="font-medium text-foreground">Train</span>
+              <p class="text-sm text-muted-foreground">Build your rucking fitness</p>
             </div>
           </a>
-          <a href="/lead" class="flex items-center gap-3 p-4 bg-white rounded-lg hover:shadow-md transition-shadow">
+          <a href="/lead" class="flex items-center gap-3 p-4 bg-surface rounded-lg hover:shadow-md transition-shadow">
             <span class="text-2xl" role="img" aria-label="Leadership">👥</span>
             <div>
-              <span class="font-medium text-gray-900">Lead</span>
-              <p class="text-sm text-gray-600">Lead your crew effectively</p>
+              <span class="font-medium text-foreground">Lead</span>
+              <p class="text-sm text-muted-foreground">Lead your crew effectively</p>
             </div>
           </a>
         </div>
