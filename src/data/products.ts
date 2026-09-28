@@ -697,9 +697,9 @@ export const products: Product[] = [
 // Single source of truth for the two publication concerns every Product
 // consumer must apply consistently:
 //   - visibility (listing/detail rendering) is governed by `published` alone;
-//   - purchase eligibility (active checkout links, InStock/PreOrder offer
-//     semantics, purchase-trust claims, newsletter purchase CTAs) requires
-//     the item to ALSO not be `status: 'coming-soon'`.
+//   - purchase eligibility (active checkout links, Offer/InStock semantics,
+//     purchase-trust claims, newsletter purchase CTAs) requires the item to
+//     ALSO not be `status: 'coming-soon'`.
 // A public coming-soon Product may be listed and linked to; it must never
 // look purchasable.
 export function isProductPublic(product: Product): boolean {
@@ -714,20 +714,26 @@ export interface ProductOfferJsonLd {
   '@type': 'Offer';
   price: number;
   priceCurrency: string;
-  availability: 'https://schema.org/InStock' | 'https://schema.org/PreOrder';
-  url?: string;
+  availability: 'https://schema.org/InStock';
+  url: string;
 }
 
 // Single implementation for every Product/Offer JSON-LD block on the site
 // (homepage, /library, /learn/library, /library/[slug]). A non-purchasable
-// item is marked PreOrder and never carries the real checkout URL.
-export function buildProductOffer(product: Product, price: number, priceCurrency: string): ProductOfferJsonLd {
-  const purchasable = isProductPurchasable(product);
+// Product (unpublished, or public-but-coming-soon) gets no Offer at all:
+// the UI deliberately disables ordering, so a PreOrder claim would itself be
+// false, not merely premature. Callers must omit the `offers` key entirely
+// when this returns undefined.
+export function buildProductOffer(product: Product, price: number, priceCurrency: string): ProductOfferJsonLd | undefined {
+  if (!isProductPurchasable(product)) {
+    return undefined;
+  }
+
   return {
     '@type': 'Offer',
     price,
     priceCurrency,
-    availability: purchasable ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder',
-    ...(purchasable ? { url: product.purchaseLink } : {}),
+    availability: 'https://schema.org/InStock',
+    url: product.purchaseLink,
   };
 }

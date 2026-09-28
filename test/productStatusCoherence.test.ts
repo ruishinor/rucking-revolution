@@ -42,18 +42,17 @@ describe('ProductStatus coherence: public coming-soon boundary', () => {
     expect(isProductPurchasable(syntheticComingSoonProduct)).toBe(false);
   });
 
-  test('JSON-LD offer is PreOrder and never exposes the checkout URL', () => {
+  test('produces no Offer at all: a disabled-ordering UI cannot make a genuine PreOrder claim', () => {
     const offer = buildProductOffer(syntheticComingSoonProduct, 29, 'EUR');
-    expect(offer.availability).toBe('https://schema.org/PreOrder');
-    expect(offer.availability).not.toBe('https://schema.org/InStock');
-    expect(offer.url).toBeUndefined();
+    expect(offer).toBeUndefined();
   });
 
-  test('a purchasable product still gets InStock and its real checkout URL', () => {
+  test('a purchasable product still gets an InStock Offer with its real checkout URL', () => {
     const purchasable: Product = { ...syntheticComingSoonProduct, status: 'available' };
     const offer = buildProductOffer(purchasable, 29, 'EUR');
-    expect(offer.availability).toBe('https://schema.org/InStock');
-    expect(offer.url).toBe(purchasable.purchaseLink);
+    expect(offer).toBeDefined();
+    expect(offer?.availability).toBe('https://schema.org/InStock');
+    expect(offer?.url).toBe(purchasable.purchaseLink);
   });
 
   test('is not eligible for a newsletter purchase CTA', () => {
@@ -74,10 +73,11 @@ describe('ProductStatus coherence: public coming-soon boundary', () => {
     expect(candidates.some((c) => c.id === `product:${syntheticComingSoonProduct.id}`)).toBe(true);
   });
 
-  test('a non-public coming-soon product is neither visible nor purchasable', () => {
+  test('a non-public coming-soon product is neither visible nor purchasable, and gets no Offer', () => {
     const hidden: Product = { ...syntheticComingSoonProduct, published: false };
     expect(isProductPublic(hidden)).toBe(false);
     expect(isProductPurchasable(hidden)).toBe(false);
+    expect(buildProductOffer(hidden, 29, 'EUR')).toBeUndefined();
   });
 
   test('the real unpublished lead Gumroad product is preserved exactly', () => {
@@ -90,5 +90,6 @@ describe('ProductStatus coherence: public coming-soon boundary', () => {
     // independent of its 'available' status metadata.
     expect(isProductPublic(leadBook!)).toBe(false);
     expect(isProductPurchasable(leadBook!)).toBe(false);
+    expect(buildProductOffer(leadBook!, leadBook!.priceEUR, 'EUR')).toBeUndefined();
   });
 });
