@@ -19,7 +19,7 @@ describe('theme semantic API', () => {
   it('keeps legacy secondary utilities confined to explicitly deferred protected consumers', () => {
     const expectedLegacyClasses = new Map<string, { background: number; text: number }>([
       ['components/ProductCard.astro', { background: 1, text: 0 }],
-      ['pages/index.astro', { background: 1, text: 2 }],
+      ['pages/index.astro', { background: 1, text: 0 }],
       ['pages/backstage/newsletter.astro', { background: 0, text: 5 }],
     ]);
 
@@ -155,7 +155,6 @@ describe('theme semantic API', () => {
       ['components/Layout.astro', { count: 2, reason: 'Translucent white mobile-menu hover treatment belongs to the fixed dark header shell.' }],
       ['pages/backstage/index.astro', { count: 11, reason: 'Backstage is parked and explicitly outside UX-001R.' }],
       ['pages/backstage/newsletter.astro', { count: 5, reason: 'Backstage is parked and explicitly outside UX-001R.' }],
-      ['pages/index.astro', { count: 1, reason: 'Fixed-white stamp belongs to the unpublished Product teaser and is not rendered while Product is unpublished.' }],
       ['pages/lead/ruck-clubs/social-media/index.astro', { count: 2, reason: 'White button is intentionally paired with the fixed brand-red CTA band; red-band hierarchy is a later module.' }],
       ['pages/learn/after-action-reviews/index.astro', { count: 1, reason: 'White action button is intentionally paired with the fixed red AAR CTA surface.' }],
       ['pages/red-rucker/[episode].astro', { count: 30, reason: 'Red Rucker episode styling/publication is protected for UX-005/UX-007.' }],
@@ -185,7 +184,7 @@ describe('theme semantic API', () => {
       ['pages/backstage/newsletter.astro', { count: 1, reason: 'Backstage is parked and out of scope.' }],
       ['pages/events/[slug].astro', { count: 1, reason: 'Feature-disabled Events content is not rendered; publication boundary work belongs to UX-007.' }],
       ['pages/events/index.astro', { count: 1, reason: 'Feature-disabled Events content is not rendered; publication boundary work belongs to UX-007.' }],
-      ['pages/index.astro', { count: 4, reason: 'These remaining consumers are inside unpublished Product or disabled Red Rucker teaser blocks.' }],
+      ['pages/index.astro', { count: 2, reason: 'Decorative aria-hidden Product checkmark icon (non-text) and the disabled Red Rucker preview heading hover (unrelated feature-flag gate); UX-004 text-role foregrounds were migrated to text-foreground/text-heading-hover/text-accent-text.' }],
       ['pages/lead/crew-tactics/index.astro', { count: 5, reason: 'Crew Tactics content redirects while its feature flag is disabled.' }],
       ['pages/red-rucker/[episode].astro', { count: 3, reason: 'Protected for UX-005/UX-007.' }],
       ['pages/routes/[slug].astro', { count: 2, reason: 'Feature-disabled Routes content is not rendered; publication boundary work belongs to UX-007.' }],
