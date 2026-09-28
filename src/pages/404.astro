@@ -1,0 +1,25 @@
+---
+import Layout from '@/components/Layout.astro';
+---
+
+<Layout
+  title="Page Not Found - Rucking Revolution"
+  description="This page could not be found."
+  noindex={true}
+>
+  <div class="bg-surface py-16">
+    <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <span class="label-mono block mb-4">404</span>
+      <h1 class="text-3xl md:text-4xl font-heading text-foreground mb-4">PAGE NOT FOUND</h1>
+      <p class="text-lg font-serif text-muted-foreground mb-10">
+        The page you're looking for doesn't exist or may have moved.
+      </p>
+      <div class="flex flex-wrap justify-center gap-4">
+        <a href="/" class="btn btn-primary">HOME</a>
+        <a href="/learn" class="btn btn-secondary">LEARN</a>
+        <a href="/train" class="btn btn-secondary">TRAIN</a>
+        <a href="/learn/library" class="btn btn-utility">DIGITAL LIBRARY</a>
+      </div>
+    </div>
+  </div>
+</Layout>
