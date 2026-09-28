@@ -10,6 +10,8 @@ const config = {
 
 export default defineConfig({
   site: config.site,
+  // Preserve Astro 6 whitespace behavior while migrating to Astro 7.
+  compressHTML: true,
   adapter: vercel(),
   devToolbar: {
     enabled: false,
