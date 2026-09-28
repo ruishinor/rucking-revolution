@@ -1,9 +1,27 @@
-﻿export interface Product {
+﻿export interface ProductFAQ {
+  question: string;
+  answer: string;
+}
+
+// Richer publication-state semantic ported from the storefront prototype.
+// 'published' remains the authoritative public/non-public gate used by every
+// existing consumer; 'status' only refines how an already-published item is
+// presented (e.g. distinguishing an active offer from a "coming soon" one).
+// It carries no publication authority of its own and must never be used to
+// bypass the 'published' gate.
+export type ProductStatus = 'available' | 'coming-soon';
+
+export interface Product {
   id: string;
   sku: string;
   title: string;
+  subtitle?: string; // short tagline shown above the full description
   description: string;
   category: 'books' | 'guides' | 'card-decks' | 'training-materials' | 'workout-packs';
+  tags?: string[];
+  format?: string; // e.g. 'PDF and EPUB'
+  deliveryMethod?: string; // e.g. 'External checkout and digital delivery'
+  status?: ProductStatus;
   priceEUR: number;
   priceUSD?: number;
   files: {
@@ -20,6 +38,7 @@
      height?: number;
    }[];
    whatYouLearn: string[]; // Array of learning outcomes
+   faq?: ProductFAQ[];
    published?: boolean; // Set to false to hide product while building
 }
 
@@ -31,6 +50,9 @@ export const products: Product[] = [
       title: 'Ruck Your Way Out: A 12-Week Rucking Guide for Resilience, Fitness, and Real-World Connection',
       description: 'A 132-page field guide for turning weighted walking into a beginner-safe fitness habit and a path back into real-world connection.',
       category: 'books',
+      format: 'PDF, EPUB, and MOBI',
+      deliveryMethod: 'External checkout via Gumroad, instant digital delivery',
+      status: 'available',
       priceEUR: 2.99,
       priceUSD: 2.99,
       files: [
@@ -657,6 +679,7 @@ export const products: Product[] = [
     title: 'Coming Soon!',
     description: 'New rucking resources, guides, and training materials are on the way. Stay tuned for updates!',
     category: 'guides',
+    status: 'coming-soon',
     priceEUR: 0,
     files: [],
     purchaseLink: '/newsletter',

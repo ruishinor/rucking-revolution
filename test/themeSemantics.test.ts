@@ -84,13 +84,11 @@ describe('theme semantic API', () => {
       ['components/CookieConsent.astro', { count: 4, reason: 'Translucent white overlays are intentionally paired with the fixed dark consent dialog.' }],
       ['components/Header.astro', { count: 2, reason: 'Legacy unreferenced header component; unrelated cleanup is explicitly out of scope.' }],
       ['components/Layout.astro', { count: 2, reason: 'Translucent white mobile-menu hover treatment belongs to the fixed dark header shell.' }],
-      ['components/ProductCard.astro', { count: 14, reason: 'Protected Product QA implementation; Product theme remediation belongs to UX-004/UX-006.' }],
       ['pages/backstage/index.astro', { count: 11, reason: 'Backstage is parked and explicitly outside UX-001R.' }],
       ['pages/backstage/newsletter.astro', { count: 5, reason: 'Backstage is parked and explicitly outside UX-001R.' }],
       ['pages/index.astro', { count: 1, reason: 'Fixed-white stamp belongs to the unpublished Product teaser and is not rendered while Product is unpublished.' }],
       ['pages/lead/ruck-clubs/social-media/index.astro', { count: 2, reason: 'White button is intentionally paired with the fixed brand-red CTA band; red-band hierarchy is a later module.' }],
       ['pages/learn/after-action-reviews/index.astro', { count: 1, reason: 'White action button is intentionally paired with the fixed red AAR CTA surface.' }],
-      ['pages/library/[slug].astro', { count: 25, reason: 'Unpublished Product detail route is protected for UX-004/UX-006 and has no generated public path.' }],
       ['pages/red-rucker/[episode].astro', { count: 30, reason: 'Red Rucker episode styling/publication is protected for UX-005/UX-007.' }],
       ['pages/style-guide.astro', { count: 3, reason: 'Non-production gated style guide is outside public UX-001R remediation.' }],
     ]);

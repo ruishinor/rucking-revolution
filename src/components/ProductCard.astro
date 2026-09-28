@@ -31,24 +31,24 @@ const formattedPrice = product.priceEUR > 0
 ---
 
 {isComingSoon ? (
-  <div class="border-2 border-dashed border-gray-300 rounded-lg bg-gray-50 overflow-hidden h-full flex flex-col" role="article" aria-label="Coming soon product placeholder">
+  <div class="border-2 border-dashed border-border rounded-lg bg-surface overflow-hidden h-full flex flex-col" role="article" aria-label="Coming soon product placeholder">
     <!-- Coming Soon Image Placeholder -->
-    <div class="relative aspect-[4/5] bg-gradient-to-br from-gray-200 to-gray-300 overflow-hidden flex items-center justify-center">
+    <div class="relative aspect-[4/5] bg-panel overflow-hidden flex items-center justify-center">
       {hasImage ? (
-        <img 
-          src={product.previewImages[0].src} 
+        <img
+          src={product.previewImages[0].src}
           alt={product.previewImages[0].alt || product.title}
           class="w-full h-full object-cover"
           loading="lazy"
           data-hide-on-error="true"
         />
       ) : (
-        <div class="text-center text-gray-500">
+        <div class="text-center text-muted-foreground">
           <div class="text-sm font-heading uppercase tracking-[0.2em]">Soon</div>
           <div class="text-lg font-medium">Coming Soon</div>
         </div>
       )}
-      
+
       <!-- Coming Soon Badge -->
       <div class="absolute top-2 left-2">
         <span class="bg-amber-700 text-white text-xs font-bold px-3 py-1 rounded-full animate-pulse">
@@ -56,19 +56,19 @@ const formattedPrice = product.priceEUR > 0
         </span>
       </div>
     </div>
-  
+
     <!-- Product Info -->
     <div class="flex-1 px-4 py-4 flex flex-col">
-      <h3 class="text-lg font-semibold mb-2 text-gray-700">
+      <h3 class="text-lg font-semibold mb-2 text-foreground">
         {product.title}
       </h3>
-      <p class="text-gray-500 mb-3 text-sm flex-1">
+      <p class="text-muted-foreground mb-3 text-sm flex-1">
         {product.description}
       </p>
-      
+
       <!-- Notify Me Button -->
       <div class="mt-auto pt-3">
-        <a 
+        <a
           href="mailto:info@ruckingrevolution.org?subject=Product%20Updates%20Interest&body=Hi,%0D%0A%0D%0AI'm%20interested%20in%20being%20notified%20when%20new%20products%20are%20available%20in%20the%20Digital%20Library.%0D%0A%0D%0APlease%20add%20me%20to%20the%20notification%20list.%0D%0A%0D%0AThanks!"
           class="block w-full text-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700 transition-colors"
           aria-label="Get notified when new products are available"
@@ -79,28 +79,28 @@ const formattedPrice = product.priceEUR > 0
     </div>
   </div>
 ) : (
-  <a 
+  <a
     href={`/library/${product.id}`}
     class="block group h-full"
     aria-label={`View details for ${product.title}`}
   >
-    <article class="border border-gray-200 rounded-lg bg-white shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden h-full flex flex-col">
+    <article class="border border-border rounded-lg bg-surface shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden h-full flex flex-col">
       <!-- Hero Image Area: 4/5 aspect ratio -->
-      <div class="relative aspect-[4/5] bg-gray-100 overflow-hidden">
+      <div class="relative aspect-[4/5] bg-panel overflow-hidden">
         {hasImage ? (
-          <img 
-            src={product.previewImages[0].src} 
+          <img
+            src={product.previewImages[0].src}
             alt={product.previewImages[0].alt || product.title}
             class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
             loading="lazy"
             data-image-fallback="next"
           />
         ) : null}
-        
+
         <!-- Hidden fallback state div -->
-        <div 
+        <div
           class:list={[
-            "w-full h-full items-center justify-center text-gray-400",
+            "w-full h-full items-center justify-center text-muted-300",
             hasImage ? "hidden" : "flex"
           ]}
         >
@@ -109,44 +109,65 @@ const formattedPrice = product.priceEUR > 0
             <div class="text-sm">No preview available</div>
           </div>
         </div>
-        
+
         <!-- Format Stamp (absolute positioned) -->
         <div class="absolute top-3 left-3">
-          <span class="stamp stamp-secondary text-xs bg-white/90 backdrop-blur-sm">
+          <span class="stamp stamp-secondary text-xs bg-surface/90 backdrop-blur-sm">
             {categoryLabels[product.category] || product.category}
           </span>
         </div>
 
-        <!-- Price Pill (absolute positioned) -->
-        <div class="absolute top-3 right-3">
-          <span class="bg-secondary text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-sm">
-            {formattedPrice}
-          </span>
-        </div>
+        {product.status === 'coming-soon' ? (
+          <!-- Status Pill (absolute positioned) -->
+          <div class="absolute top-3 right-3">
+            <span class="bg-amber-700 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-sm">
+              COMING SOON
+            </span>
+          </div>
+        ) : (
+          <!-- Price Pill (absolute positioned) -->
+          <div class="absolute top-3 right-3">
+            <span class="bg-secondary text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-sm">
+              {formattedPrice}
+            </span>
+          </div>
+        )}
       </div>
-    
+
       <!-- Product Info -->
       <div class="flex-1 px-4 py-4 flex flex-col">
         <!-- Metadata Field -->
         <span class="label-mono block mb-2">Rucking Revolution release</span>
-        
+
         <!-- Title Field -->
         <h3 class="text-lg font-heading text-secondary mb-2 group-hover:text-primary transition-colors">
           {product.title}
         </h3>
-        
+
+        {product.subtitle && (
+          <p class="text-muted-foreground text-sm font-medium mb-2">{product.subtitle}</p>
+        )}
+
         <!-- Excerpt Field -->
-        <p class="text-gray-600 mb-4 text-sm line-clamp-3 flex-1 leading-relaxed">
+        <p class="text-muted-foreground mb-4 text-sm line-clamp-3 flex-1 leading-relaxed">
           {product.description}
         </p>
-        
+
+        {product.tags && product.tags.length > 0 && (
+          <ul class="flex flex-wrap gap-1.5 mb-4" aria-label="Product tags">
+            {product.tags.slice(0, 3).map((tag: string) => (
+              <li class="text-xs px-2 py-0.5 rounded-full bg-panel text-muted-foreground">{tag}</li>
+            ))}
+          </ul>
+        )}
+
         <!-- Feature List: Bordered section with two-item bulleted list -->
         {product.whatYouLearn && product.whatYouLearn.length > 0 && (
-          <div class="border border-gray-100 rounded p-3 mb-4">
+          <div class="border border-border rounded p-3 mb-4">
             <h4 class="font-heading text-xs text-secondary mb-2 tracking-wider uppercase">
               Inside
             </h4>
-            <ul class="space-y-1.5 text-xs text-gray-600" aria-label="Product highlights">
+            <ul class="space-y-1.5 text-xs text-muted-foreground" aria-label="Product highlights">
               {product.whatYouLearn.slice(0, 2).map((feature: string) => (
                 <li class:list={["flex items-start gap-1.5"]}>
                   <span class="text-primary mt-0.5 flex-shrink-0" aria-hidden="true">
@@ -160,9 +181,9 @@ const formattedPrice = product.priceEUR > 0
             </ul>
           </div>
         )}
-        
+
         <!-- CTA Link -->
-        <div class="mt-auto pt-2 border-t border-gray-50">
+        <div class="mt-auto pt-2 border-t border-border">
           <span class="text-primary text-sm font-bold group-hover:underline">
             View book details ->
           </span>
