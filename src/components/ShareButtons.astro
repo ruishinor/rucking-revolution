@@ -3,9 +3,13 @@ interface Props {
   url: string;
   title?: string;
   text?: string;
+  // Opt-in only: unrelated Share consumers (articles, workouts, events,
+  // recommended reading, ...) must keep their prior non-wrapping layout.
+  // Only the Product detail route (UX-006 narrow-mobile fix) sets this.
+  wrap?: boolean;
 }
 
-const { url, title = '', text = '' } = Astro.props;
+const { url, title = '', text = '', wrap = false } = Astro.props;
 
 const encodedUrl = encodeURIComponent(url);
 const encodedTitle = encodeURIComponent(title);
@@ -16,7 +20,7 @@ const whatsappUrl = `https://api.whatsapp.com/send?text=${encodedTitle}%20${enco
 const mailtoUrl = `mailto:?subject=${encodedTitle}&body=${encodedUrl}`;
 ---
 
-<div class="flex flex-wrap items-center gap-3 rr-share-buttons" data-url={url} data-title={title} data-text={text}>
+<div class:list={['flex items-center gap-3 rr-share-buttons', wrap && 'flex-wrap']} data-url={url} data-title={title} data-text={text}>
   <a href={facebookUrl} target="_blank" rel="noopener noreferrer" aria-label="Share on Facebook" class="text-sm text-muted-foreground hover:text-accent-text">Facebook</a>
   <a href={tweetUrl} target="_blank" rel="noopener noreferrer" aria-label="Share on X (Twitter)" class="text-sm text-muted-foreground hover:text-accent-text">X</a>
   <a href={linkedinUrl} target="_blank" rel="noopener noreferrer" aria-label="Share on LinkedIn" class="text-sm text-muted-foreground hover:text-accent-text">LinkedIn</a>
