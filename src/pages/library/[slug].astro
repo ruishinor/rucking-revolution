@@ -45,9 +45,10 @@ const displayCurrency = product.priceUSD ? 'USD' : 'EUR';
 const displaySymbol = product.priceUSD ? '$' : 'EUR ';
 const purchasable = isProductPurchasable(product);
 
-// Structured data for product page. A public coming-soon Product must not
-// be represented as InStock or carry an active checkout URL (UX-016/status
-// coherence).
+// Structured data for product page. A non-purchasable Product (unpublished,
+// or public-but-coming-soon) must not carry an Offer at all: the UI
+// deliberately disables ordering, so no availability claim is genuine.
+const productOffer = buildProductOffer(product, displayPrice, displayCurrency);
 const productStructuredData = {
   "@context": "https://schema.org",
   "@type": "Product",
@@ -59,7 +60,7 @@ const productStructuredData = {
     "@type": "Brand",
     "name": "Rucking Revolution"
   },
-  "offers": buildProductOffer(product, displayPrice, displayCurrency),
+  ...(productOffer ? { "offers": productOffer } : {}),
   ...(product.whatYouLearn && product.whatYouLearn.length > 0 ? {
     "review": {
       "@type": "Review",
