@@ -1,6 +1,6 @@
----
+﻿---
 import Layout from '@/components/Layout.astro';
-import { products, isProductPurchasable, buildProductOffer } from '@/data/products';
+import { products, isProductPublic, isProductPurchasable, buildProductOffer } from '@/data/products';
 import { site } from '@/data/site';
 import ShareButtons from '@/components/ShareButtons.astro';
 
@@ -8,7 +8,7 @@ const { slug } = Astro.params;
 
 // Find product by id (using slug as id) - only published products
 const publishedProducts = products.filter(
-  (p) => p.published !== false && p.id !== 'coming-soon',
+  (p) => isProductPublic(p) && p.id !== 'coming-soon',
 );
 const product = publishedProducts.find(p => p.id === slug);
 
@@ -19,9 +19,9 @@ if (!product) {
 
 export async function getStaticPaths() {
   // Import products inside getStaticPaths to ensure correct context
-  const { products } = await import('@/data/products');
+  const { products, isProductPublic } = await import('@/data/products');
   const published = products.filter(
-    (p) => p.published !== false && p.id !== 'coming-soon',
+    (p) => isProductPublic(p) && p.id !== 'coming-soon',
   );
   return published.map(product => ({
     params: { slug: product.id },
@@ -275,7 +275,7 @@ const productStructuredData = {
       <h2 class="text-2xl font-bold mb-6 text-foreground">More in {categoryLabels[product.category] || 'Products'}</h2>
       <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {products
-          .filter(p => p.published !== false && p.id !== 'coming-soon' && p.category === product.category && p.id !== product.id)
+          .filter(p => isProductPublic(p) && p.id !== 'coming-soon' && p.category === product.category && p.id !== product.id)
           .slice(0, 4)
           .map((relatedProduct) => (
             <a href={`/library/${relatedProduct.id}`} class="block group" aria-label={`View ${relatedProduct.title}`}>

@@ -1,4 +1,4 @@
-/// <reference types="vitest" />
+﻿/// <reference types="vitest" />
 import {
   products,
   isProductPublic,
@@ -63,6 +63,30 @@ describe('ProductStatus coherence: public coming-soon boundary', () => {
     expect(isProductPurchasable(legacyWithoutStatus)).toBe(false);
     expect(buildProductOffer(legacyWithoutStatus, 29, 'EUR')).toBeUndefined();
     expect(buildNewsletterProductCtaTargets([legacyWithoutStatus])[0].eligible).toBe(false);
+  });
+
+  test('a runtime Product with no explicit publication decision fails closed everywhere', () => {
+    const { published: _published, ...withoutPublished } = {
+      ...syntheticComingSoonProduct,
+      status: 'available' as const,
+    };
+    const runtimeWithoutPublished = withoutPublished as unknown as Product;
+
+    expect(isProductPublic(runtimeWithoutPublished)).toBe(false);
+    expect(isProductPurchasable(runtimeWithoutPublished)).toBe(false);
+    expect(buildProductOffer(runtimeWithoutPublished, 29, 'EUR')).toBeUndefined();
+    expect(isPublishedProduct(runtimeWithoutPublished)).toBe(false);
+    expect(buildNewsletterProductCtaTargets([runtimeWithoutPublished])[0].eligible).toBe(false);
+
+    const candidates = buildNewsletterCandidates({
+      articles,
+      workouts,
+      products: [runtimeWithoutPublished],
+      aarEntries,
+      events,
+      fieldNotes,
+    });
+    expect(candidates.some((c) => c.id === `product:${runtimeWithoutPublished.id}`)).toBe(false);
   });
 
   test('is not eligible for a newsletter purchase CTA', () => {

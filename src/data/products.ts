@@ -4,11 +4,11 @@
 }
 
 // Richer publication-state semantic ported from the storefront prototype.
-// 'published' remains the authoritative public/non-public gate used by every
-// existing consumer; 'status' only refines how an already-published item is
-// presented (e.g. distinguishing an active offer from a "coming soon" one).
-// It carries no publication authority of its own and must never be used to
-// bypass the 'published' gate.
+// 'published' is the authoritative public/non-public gate used by every
+// consumer and must be explicitly true before a Product is public. 'status'
+// only refines how an already-published item is presented (e.g. distinguishing
+// an active offer from a "coming soon" one). It carries no publication
+// authority of its own and must never bypass the 'published' gate.
 export type ProductStatus = 'available' | 'coming-soon';
 
 export interface Product {
@@ -39,7 +39,7 @@ export interface Product {
    }[];
    whatYouLearn: string[]; // Array of learning outcomes
    faq?: ProductFAQ[];
-   published?: boolean; // Set to false to hide product while building
+   published: boolean; // Explicit true is required for public visibility
 }
 
 export const products: Product[] = [
@@ -703,7 +703,7 @@ export const products: Product[] = [
 // A public Product with `status: 'coming-soon'` or no status may be listed
 // and linked to; it must never look purchasable.
 export function isProductPublic(product: Product): boolean {
-  return product.published !== false;
+  return product.published === true;
 }
 
 export function isProductPurchasable(product: Product): boolean {

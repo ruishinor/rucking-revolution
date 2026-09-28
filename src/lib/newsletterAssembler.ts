@@ -1,9 +1,9 @@
-import type { Article } from '@/data/articles';
+﻿import type { Article } from '@/data/articles';
 import type { AAR } from '@/data/aar';
 import type { Event } from '@/data/events';
 import type { FieldNote } from '@/data/fieldnotes';
 import type { Product } from '@/data/products';
-import { isProductPurchasable } from '@/data/products';
+import { isProductPublic, isProductPurchasable } from '@/data/products';
 import type { Workout } from '@/data/workouts';
 import { newsletterDefaults, newsletterSectionDefaults } from '@/data/newsletter';
 
@@ -100,7 +100,7 @@ export function getCurrentWeekStart(date = new Date()): string {
 }
 
 export function isPublishedProduct(product: Product): boolean {
-  return product.published !== false && product.id !== 'coming-soon' && product.purchaseLink !== '#';
+  return isProductPublic(product) && product.id !== 'coming-soon' && product.purchaseLink !== '#';
 }
 
 export function buildNewsletterProductCtaTargets(products: Product[]): NewsletterProductCtaTarget[] {

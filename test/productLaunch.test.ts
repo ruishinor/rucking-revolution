@@ -1,11 +1,11 @@
-/// <reference types="vitest" />
+﻿/// <reference types="vitest" />
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { products } from '../src/data/products';
+import { products, isProductPublic } from '../src/data/products';
 
 describe('Product review publication boundary', () => {
   test('keeps Ruck Your Way Out non-public while retaining its QA configuration', () => {
-    const liveProducts = products.filter((product) => product.published !== false);
+    const liveProducts = products.filter(isProductPublic);
     const launchProduct = products.find((product) => product.id === 'ruck-your-way-out');
 
     expect(launchProduct).toBeDefined();
@@ -25,7 +25,7 @@ describe('Product review publication boundary', () => {
 
   test('published products do not use placeholder purchase links or missing local files', () => {
     const publicRoot = join(process.cwd(), 'public');
-    const liveProducts = products.filter((product) => product.published !== false);
+    const liveProducts = products.filter(isProductPublic);
 
     for (const product of liveProducts) {
       expect(product.purchaseLink).not.toBe('#');

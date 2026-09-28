@@ -1,10 +1,10 @@
----
+﻿---
 import Layout from '@/components/Layout.astro';
 import ProductCard from '@/components/ProductCard.astro';
 import QuoteDisplay from '@/components/QuoteDisplay.astro';
 import { site } from '@/data/site.ts';
 import { articles } from '@/data/articles.ts';
-import { products, isProductPurchasable, buildProductOffer } from '@/data/products.ts';
+import { products, isProductPublic, isProductPurchasable, buildProductOffer } from '@/data/products.ts';
 import { comics } from '@/data/comics.ts';
 import { quotes } from '@/data/quotes.ts';
 import { featureFlags } from '@/lib/featureFlags';
@@ -27,13 +27,13 @@ const featuredComic = comics[0];
 const featuredComicHref = SHOW_COMICS && featuredComic ? `/red-rucker/${featuredComic.episode}` : '/red-rucker';
 
 // Get lead Gumroad product for Product Teaser
-const leadBookProduct = products.find(p => p.id === 'ruck-your-way-out' && p.published !== false);
+const leadBookProduct = products.find(p => p.id === 'ruck-your-way-out' && isProductPublic(p));
 const leadBook = leadBookProduct || null;
 const leadBookOffer = leadBook ? buildProductOffer(leadBook, leadBook.priceEUR, "EUR") : undefined;
 
 // Get published products for Digital Library catalog
 const publishedProducts = products.filter(
-  (p) => p.published !== false && p.id !== 'coming-soon' && p.id !== leadBook?.id
+  (p) => isProductPublic(p) && p.id !== 'coming-soon' && p.id !== leadBook?.id
 );
 
 // Homepage structured data - WebSite schema with search action for Google

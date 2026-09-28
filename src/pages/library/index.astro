@@ -1,7 +1,7 @@
----
+﻿---
 import Layout from '@/components/Layout.astro';
 import ProductCard from '@/components/ProductCard.astro';
-import { products, buildProductOffer, isProductPurchasable } from '@/data/products';
+import { products, buildProductOffer, isProductPublic, isProductPurchasable } from '@/data/products';
 import { site } from '@/data/site';
 import Pill from '@/components/Pill.astro';
 
@@ -21,7 +21,7 @@ const categories = [
 const selectedCategory = Astro.url.searchParams.get('category') || 'all';
 
 // Filter products by category (only show published products; respect featured-book toggle)
-const publishedProducts = products.filter(p => p.published !== false && (p.id !== 'your-first-ruck' || SHOW_FEATURED_BOOK));
+const publishedProducts = products.filter(p => isProductPublic(p) && (p.id !== 'your-first-ruck' || SHOW_FEATURED_BOOK));
 
 // Whether the products actually exposed by this route contain anything that
 // can be bought. Hidden or feature-gated source records must not enable

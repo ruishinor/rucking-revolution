@@ -1,7 +1,7 @@
----
+﻿---
 import Layout from '@/components/Layout.astro';
 import ProductCard from '@/components/ProductCard.astro';
-import { products, buildProductOffer, isProductPurchasable } from '@/data/products';
+import { products, buildProductOffer, isProductPublic, isProductPurchasable } from '@/data/products';
 import { site } from '@/data/site';
 import Pill from '@/components/Pill.astro';
 
@@ -21,7 +21,7 @@ const categories = [
 const selectedCategory = Astro.url.searchParams.get('category') || 'all';
 
 // Filter products by category (only show published, non-placeholder products; respect featured-book toggle)
-const liveProducts = products.filter(p => p.published !== false && p.id !== 'coming-soon' && (p.id !== 'your-first-ruck' || SHOW_FEATURED_BOOK));
+const liveProducts = products.filter(p => isProductPublic(p) && p.id !== 'coming-soon' && (p.id !== 'your-first-ruck' || SHOW_FEATURED_BOOK));
 const publishedProducts = liveProducts;
 
 // Whether the products actually exposed by this route contain anything that
