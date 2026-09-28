@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/store/:path*",
+      "destination": "/index.html"
+    }
+  ]
+}
