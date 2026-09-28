@@ -164,7 +164,7 @@ I'm not a talker, even if I do like the sound of my voice when I can't hear it m
     distance: 0,
     load: 0,
     participants: 0,
-    conditions: 'mountain terrain, steep elevation changes, variable weather with fog and sun, 12┬░C',
+    conditions: 'mountain terrain, steep elevation changes, variable weather with fog and sun, 12°C',
     planned: [
       'Completing Avalance Endurance Course - Fan Dance',
     ],
