@@ -18,7 +18,7 @@ const year = new Date().getFullYear();
       <p class="max-w-sm text-sm leading-relaxed text-emphasis-muted">
         {site.footer.mission}
       </p>
-      <a href="mailto:info@ruckingrevolution.org" class="rr-support-link mt-4 inline-flex text-sm hover:underline">
+      <a href="mailto:info@ruckingrevolution.org" class="rr-support-link mt-4 inline-flex items-center py-1 text-sm hover:underline">
         Contact us
       </a>
     </section>
@@ -26,7 +26,7 @@ const year = new Date().getFullYear();
     {site.footer.columns.map((column) => (
       <section>
         <h3 class="mb-4 font-semibold text-white">{column.title}</h3>
-        <ul class="space-y-2 text-sm">
+        <ul class="space-y-1 text-sm">
           {column.links.map((item) => {
             const isCookiePreference = 'action' in item && item.action === 'cookie-preferences';
             const isExternal = 'external' in item && item.external === true;
@@ -38,7 +38,7 @@ const year = new Date().getFullYear();
                   <button
                     type="button"
                     data-cookie-preferences-trigger
-                    class="cursor-pointer border-none bg-transparent p-0 text-left text-sm text-emphasis-foreground transition-colors duration-200 hover:text-white"
+                    class="inline-block cursor-pointer border-none bg-transparent py-1 text-left text-sm text-emphasis-foreground transition-colors duration-200 hover:text-white"
                     aria-label="Open cookie preferences"
                   >
                     {item.name}
@@ -48,7 +48,7 @@ const year = new Date().getFullYear();
                     href={href}
                     target={isExternal ? '_blank' : undefined}
                     rel={isExternal ? 'noopener noreferrer' : undefined}
-                    class="transition-colors duration-200 hover:text-white"
+                    class="inline-block py-1 transition-colors duration-200 hover:text-white"
                   >
                     {item.name}
                   </a>
