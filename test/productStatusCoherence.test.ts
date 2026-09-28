@@ -55,6 +55,16 @@ describe('ProductStatus coherence: public coming-soon boundary', () => {
     expect(offer?.url).toBe(purchasable.purchaseLink);
   });
 
+  test('a public legacy product with no status stays visible but fails closed for purchasing', () => {
+    const legacyWithoutStatus: Product = { ...syntheticComingSoonProduct };
+    delete legacyWithoutStatus.status;
+
+    expect(isProductPublic(legacyWithoutStatus)).toBe(true);
+    expect(isProductPurchasable(legacyWithoutStatus)).toBe(false);
+    expect(buildProductOffer(legacyWithoutStatus, 29, 'EUR')).toBeUndefined();
+    expect(buildNewsletterProductCtaTargets([legacyWithoutStatus])[0].eligible).toBe(false);
+  });
+
   test('is not eligible for a newsletter purchase CTA', () => {
     const targets = buildNewsletterProductCtaTargets([syntheticComingSoonProduct]);
     expect(targets[0].eligible).toBe(false);

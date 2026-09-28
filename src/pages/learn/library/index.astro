@@ -8,14 +8,6 @@ import Pill from '@/components/Pill.astro';
 // Toggle to control visibility of the lead book
 const SHOW_FEATURED_BOOK = import.meta.env.PUBLIC_SHOW_FEATURED_BOOK === 'true';
 
-// Whether the catalogue currently contains anything an item can actually be
-// bought from. When it does not, purchase/checkout/download trust claims
-// must not render - they would be false, not merely premature.
-const hasPurchasableProducts = products.some(isProductPurchasable);
-const libraryDescription = hasPurchasableProducts
-  ? 'Browse and purchase rucking guides, books, and training materials'
-  : 'Browse rucking guides, books, and training materials';
-
 // Get unique categories
 const categories = [
   { id: 'all', name: 'All Products', icon: '📚' },
@@ -31,6 +23,14 @@ const selectedCategory = Astro.url.searchParams.get('category') || 'all';
 // Filter products by category (only show published, non-placeholder products; respect featured-book toggle)
 const liveProducts = products.filter(p => p.published !== false && p.id !== 'coming-soon' && (p.id !== 'your-first-ruck' || SHOW_FEATURED_BOOK));
 const publishedProducts = liveProducts;
+
+// Whether the products actually exposed by this route contain anything that
+// can be bought. Hidden or feature-gated source records must not enable
+// purchase/checkout/download trust claims for the visible catalogue.
+const hasPurchasableProducts = publishedProducts.some(isProductPurchasable);
+const libraryDescription = hasPurchasableProducts
+  ? 'Browse and purchase rucking guides, books, and training materials'
+  : 'Browse rucking guides, books, and training materials';
 const filteredProducts = selectedCategory === 'all'
   ? publishedProducts
   : publishedProducts.filter(p => p.category === selectedCategory);

@@ -699,15 +699,15 @@ export const products: Product[] = [
 //   - visibility (listing/detail rendering) is governed by `published` alone;
 //   - purchase eligibility (active checkout links, Offer/InStock semantics,
 //     purchase-trust claims, newsletter purchase CTAs) requires the item to
-//     ALSO not be `status: 'coming-soon'`.
-// A public coming-soon Product may be listed and linked to; it must never
-// look purchasable.
+//     ALSO be explicitly `status: 'available'`.
+// A public Product with `status: 'coming-soon'` or no status may be listed
+// and linked to; it must never look purchasable.
 export function isProductPublic(product: Product): boolean {
   return product.published !== false;
 }
 
 export function isProductPurchasable(product: Product): boolean {
-  return isProductPublic(product) && product.status !== 'coming-soon';
+  return isProductPublic(product) && product.status === 'available';
 }
 
 export interface ProductOfferJsonLd {
@@ -720,7 +720,7 @@ export interface ProductOfferJsonLd {
 
 // Single implementation for every Product/Offer JSON-LD block on the site
 // (homepage, /library, /learn/library, /library/[slug]). A non-purchasable
-// Product (unpublished, or public-but-coming-soon) gets no Offer at all:
+// Product (unpublished, or public-but-not-explicitly-available) gets no Offer:
 // the UI deliberately disables ordering, so a PreOrder claim would itself be
 // false, not merely premature. Callers must omit the `offers` key entirely
 // when this returns undefined.
