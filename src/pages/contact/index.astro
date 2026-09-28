@@ -84,15 +84,16 @@ const messageParam = Astro.url.searchParams.get('message') || '';
               >{messageParam}</textarea>
             </div>
             
-            <button 
-              type="submit" 
+            <button
+              type="submit"
               class="w-full px-6 py-3 bg-primary text-white font-medium rounded-md hover:bg-primary/90 transition-colors"
+              aria-label="Open your email app with this message pre-filled"
             >
-              Send Message
+              Open Email App
             </button>
-            
+
             <p class="text-xs text-muted text-center">
-              Opens your email client to send the message. We typically respond within 24 hours.
+              This opens your local email app with the message pre-filled. You'll need to hit send there — we typically respond within 24 hours.
             </p>
           </form>
         </div>
