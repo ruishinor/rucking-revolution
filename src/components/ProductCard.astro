@@ -119,14 +119,12 @@ const formattedPrice = product.priceEUR > 0
         </div>
 
         {!isProductPurchasable(product) ? (
-          <!-- Status Pill (absolute positioned) -->
           <div class="absolute top-3 right-3">
             <span class="bg-amber-700 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-sm">
               COMING SOON
             </span>
           </div>
         ) : (
-          <!-- Price Pill (absolute positioned) -->
           <div class="absolute top-3 right-3">
             <span class="bg-secondary text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-sm">
               {formattedPrice}
