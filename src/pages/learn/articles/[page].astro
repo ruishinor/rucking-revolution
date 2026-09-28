@@ -46,9 +46,10 @@ const articleCards = paginatedArticles.map((article) => ({
 const pageTitle = `Articles (Page ${currentPage}) - Rucking Revolution`;
 const pageDescription = `Explore our collection of articles on rucking, leadership, and community resilience. Page ${currentPage}.`;
 ---
-<Layout 
+<Layout
   title={pageTitle}
   description={pageDescription}
+  currentPage="/learn"
   openGraph={{
     type: 'website',
     url: `${site.baseUrl}/learn/articles/${currentPage}`,
