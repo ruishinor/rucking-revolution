@@ -61,9 +61,10 @@ const displayTag = currentTag.split('-').map(word =>
 const pageTitle = `${displayTag} Articles (Page ${currentPage}) - Rucking Revolution`;
 const pageDescription = `Explore our collection of ${displayTag.toLowerCase()} articles. Page ${currentPage}.`;
 ---
-<Layout 
+<Layout
   title={pageTitle}
   description={pageDescription}
+  currentPage="/learn"
   openGraph={{
     type: 'website',
     url: `${site.baseUrl}/learn/articles/tag/${currentTag}/${currentPage}`,

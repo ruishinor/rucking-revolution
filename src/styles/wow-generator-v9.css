@@ -117,6 +117,18 @@
   gap: 8px;
 }
 
+.wow-generator-v9 .browse-all-link {
+  margin: 10px 0 0;
+  font-size: 0.875rem;
+  color: #4f5a63;
+}
+
+.wow-generator-v9 .browse-all-link a {
+  color: #8a1e1e;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
 .wow-generator-v9 button {
   display: inline-flex;
   align-items: center;
