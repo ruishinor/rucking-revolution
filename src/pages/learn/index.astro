@@ -67,18 +67,24 @@ const {
            <a href="/why-rucking" class="group block p-4 border border-border card-border hover:border-primary transition-colors text-center">
              <span class="font-heading text-foreground group-hover:text-heading-hover">WHY RUCKING</span>
            </a>
-           <a href="/routes" class="group block p-4 border border-border card-border hover:border-primary transition-colors text-center">
-             <span class="font-heading text-foreground group-hover:text-heading-hover">ROUTES</span>
-             <span class="mt-1 block text-xs text-muted-foreground">{SHOW_ROUTES_CONTENT ? 'Reviewed content live' : 'Content under review'}</span>
-           </a>
-           <a href="/events" class="group block p-4 border border-border card-border hover:border-primary transition-colors text-center">
-             <span class="font-heading text-foreground group-hover:text-heading-hover">EVENTS</span>
-             <span class="mt-1 block text-xs text-muted-foreground">{SHOW_EVENTS_CONTENT ? 'Reviewed content live' : 'Content under review'}</span>
-           </a>
-           <a href="/field-notes" class="group block p-4 border border-border card-border hover:border-primary transition-colors text-center">
-             <span class="font-heading text-foreground group-hover:text-heading-hover">FIELD NOTES</span>
-             <span class="mt-1 block text-xs text-muted-foreground">{SHOW_FIELD_NOTES_CONTENT ? 'Reviewed content live' : 'Content under review'}</span>
-           </a>
+           {SHOW_ROUTES_CONTENT && (
+             <a href="/routes" class="group block p-4 border border-border card-border hover:border-primary transition-colors text-center">
+               <span class="font-heading text-foreground group-hover:text-heading-hover">ROUTES</span>
+               <span class="mt-1 block text-xs text-muted-foreground">Reviewed content live</span>
+             </a>
+           )}
+           {SHOW_EVENTS_CONTENT && (
+             <a href="/events" class="group block p-4 border border-border card-border hover:border-primary transition-colors text-center">
+               <span class="font-heading text-foreground group-hover:text-heading-hover">EVENTS</span>
+               <span class="mt-1 block text-xs text-muted-foreground">Reviewed content live</span>
+             </a>
+           )}
+           {SHOW_FIELD_NOTES_CONTENT && (
+             <a href="/field-notes" class="group block p-4 border border-border card-border hover:border-primary transition-colors text-center">
+               <span class="font-heading text-foreground group-hover:text-heading-hover">FIELD NOTES</span>
+               <span class="mt-1 block text-xs text-muted-foreground">Reviewed content live</span>
+             </a>
+           )}
          </div>
        </section>
     </div>

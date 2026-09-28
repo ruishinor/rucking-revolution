@@ -46,9 +46,10 @@ const articleCards = paginatedArticles.map((article) => ({
 const pageTitle = `Articles (Page ${currentPage}) - Rucking Revolution`;
 const pageDescription = `Explore our collection of articles on rucking, leadership, and community resilience. Page ${currentPage}.`;
 ---
-<Layout 
+<Layout
   title={pageTitle}
   description={pageDescription}
+  currentPage="/learn"
   openGraph={{
     type: 'website',
     url: `${site.baseUrl}/learn/articles/${currentPage}`,
@@ -66,21 +67,40 @@ const pageDescription = `Explore our collection of articles on rucking, leadersh
         </p>
       </div>
 
-      <div class="mb-6 flex flex-wrap gap-2 justify-center">
-        <a 
-          href="/learn/articles" 
+      {/* Category Filters: common topics up front, the rest behind a disclosure
+          so mobile visitors reach article content sooner (UX-011). */}
+      <div class="mb-6 flex flex-wrap gap-2 justify-center items-center">
+        <a
+          href="/learn/articles"
           class="px-4 py-2 text-sm font-medium border transition-colors card-border bg-surface text-muted-foreground border-border hover:border-primary hover:text-accent-text"
         >
           ALL
         </a>
-        {allTags.map(tag => (
-          <a 
-            href={`/learn/articles/tag/${tag}`} 
+        {allTags.slice(0, 6).map(tag => (
+          <a
+            href={`/learn/articles/tag/${tag}`}
             class="px-4 py-2 text-sm font-medium border transition-colors card-border bg-surface text-muted-foreground border-border hover:border-primary hover:text-accent-text"
           >
             {tag.toUpperCase()}
           </a>
         ))}
+        {allTags.length > 6 && (
+          <details class="inline-block">
+            <summary class="cursor-pointer px-4 py-2 text-sm font-medium border transition-colors card-border bg-surface text-muted-foreground border-border hover:border-primary hover:text-accent-text list-none">
+              ALL TOPICS ({allTags.length})
+            </summary>
+            <div class="mt-2 flex flex-wrap gap-2 justify-center">
+              {allTags.slice(6).map(tag => (
+                <a
+                  href={`/learn/articles/tag/${tag}`}
+                  class="px-4 py-2 text-sm font-medium border transition-colors card-border bg-surface text-muted-foreground border-border hover:border-primary hover:text-accent-text"
+                >
+                  {tag.toUpperCase()}
+                </a>
+              ))}
+            </div>
+          </details>
+        )}
       </div>
 
       <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">

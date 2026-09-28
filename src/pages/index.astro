@@ -4,7 +4,7 @@ import ProductCard from '@/components/ProductCard.astro';
 import QuoteDisplay from '@/components/QuoteDisplay.astro';
 import { site } from '@/data/site.ts';
 import { articles } from '@/data/articles.ts';
-import { products } from '@/data/products.ts';
+import { products, isProductPurchasable, buildProductOffer } from '@/data/products.ts';
 import { comics } from '@/data/comics.ts';
 import { quotes } from '@/data/quotes.ts';
 import { featureFlags } from '@/lib/featureFlags';
@@ -29,6 +29,7 @@ const featuredComicHref = SHOW_COMICS && featuredComic ? `/red-rucker/${featured
 // Get lead Gumroad product for Product Teaser
 const leadBookProduct = products.find(p => p.id === 'ruck-your-way-out' && p.published !== false);
 const leadBook = leadBookProduct || null;
+const leadBookOffer = leadBook ? buildProductOffer(leadBook, leadBook.priceEUR, "EUR") : undefined;
 
 // Get published products for Digital Library catalog
 const publishedProducts = products.filter(
@@ -80,13 +81,7 @@ const homepageStructuredData = {
       "description": leadBook.description,
       "url": `${site.baseUrl}/library/${leadBook.id}`,
       "image": `${site.baseUrl}${leadBook.previewImages[0]?.src}`,
-      "offers": {
-        "@type": "Offer",
-        "price": leadBook.priceEUR,
-        "priceCurrency": "EUR",
-        "availability": "https://schema.org/InStock",
-        "url": leadBook.purchaseLink
-      },
+      ...(leadBookOffer ? { "offers": leadBookOffer } : {}),
       "brand": {
         "@type": "Brand",
         "name": "Rucking Revolution"
@@ -132,7 +127,7 @@ const pillars = [
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 md:py-32">
       <div class="hero-grid">
         <div class="hero-left">
-          <span class="stamp stamp-primary mb-6">START HERE</span>
+          <a href="/start-here" class="stamp stamp-primary mb-6">START HERE</a>
           <h1 class="hero-title">
             RUCK WITH<br/>
             <span class="text-accent-text">PURPOSE</span>
@@ -280,16 +275,18 @@ const pillars = [
                   </div>
                 </div>
                 <!-- Format Stamp -->
-                <span class="absolute top-3 left-3 stamp stamp-secondary text-xs bg-white/90 backdrop-blur-sm">ebook first</span>
-                <!-- Price Pill -->
+                <span class="absolute top-3 left-3 stamp stamp-secondary text-xs bg-surface/90 backdrop-blur-sm">ebook first</span>
+                <!-- Price / Status Pill -->
                 <span class="absolute top-3 right-3 bg-secondary text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-sm">
-                  {leadBook.priceEUR > 0 ? `$${(leadBook.priceUSD ?? leadBook.priceEUR).toFixed(2)}` : 'Free'}
+                  {isProductPurchasable(leadBook)
+                    ? (leadBook.priceEUR > 0 ? `$${(leadBook.priceUSD ?? leadBook.priceEUR).toFixed(2)}` : 'Free')
+                    : 'Coming Soon'}
                 </span>
               </div>
               <!-- Metadata -->
               <span class="label-mono block mb-2">Rucking Revolution release</span>
               <!-- Title -->
-              <h3 id="lead-book-title" class="text-2xl font-heading text-secondary mb-3 group-hover:text-primary transition-colors">
+              <h3 id="lead-book-title" class="text-2xl font-heading text-foreground mb-3 group-hover:text-heading-hover transition-colors">
                 {leadBook.title}
               </h3>
               <!-- Pitch Description -->
@@ -300,7 +297,7 @@ const pillars = [
             <!-- Feature List -->
             {leadBook.whatYouLearn && leadBook.whatYouLearn.length > 0 && (
               <div class="border border-border rounded p-4 mb-5">
-                <h4 class="font-heading text-xs text-secondary mb-3 tracking-wider uppercase">Inside</h4>
+                <h4 class="font-heading text-xs text-foreground mb-3 tracking-wider uppercase">Inside</h4>
                 <ul class="space-y-2 text-sm text-muted-foreground" aria-label="Product features">
                   {leadBook.whatYouLearn.map((feature) => (
                     <li class="flex items-start gap-2">
@@ -316,7 +313,7 @@ const pillars = [
               </div>
             )}
             <!-- Purchase Link -->
-            <a href={`/library/${leadBook.id}`} class="text-primary font-bold text-sm hover:underline" aria-label={`View book details for ${leadBook.title}`}>
+            <a href={`/library/${leadBook.id}`} class="text-accent-text font-bold text-sm hover:underline" aria-label={`View book details for ${leadBook.title}`}>
               View book details ->
             </a>
           </aside>
@@ -367,19 +364,21 @@ const pillars = [
           <p class="text-muted-foreground text-lg leading-relaxed font-serif mb-6">
             Follow the adventures and lessons of Red Rucker as he navigates the challenges of rucking leadership and community building.
           </p>
-          <div class="flex flex-wrap gap-6 mb-6">
-            <span class="label-mono">{comics.length} ISSUES</span>
-            <span class="label-mono">NEW UPDATES REGULARLY</span>
-          </div>
+          {SHOW_COMICS && (
+            <div class="flex flex-wrap gap-6 mb-6">
+              <span class="label-mono">{comics.length} ISSUES</span>
+              <span class="label-mono">NEW UPDATES REGULARLY</span>
+            </div>
+          )}
           <a href="/red-rucker" class="btn btn-primary">
-            READ COMICS
+            {SHOW_COMICS ? 'READ COMICS' : 'PREVIEW RED RUCKER'}
           </a>
         </div>
         {featuredComic && (
           <a href={featuredComicHref} class="block group">
             <div class="aspect-[4/3] bg-panel mb-4 overflow-hidden">
-              <img 
-                src={featuredComic.image} 
+              <img
+                src={featuredComic.image}
                 alt={`Red Rucker - ${featuredComic.title}`}
                 class="w-full h-full object-cover"
                 width="1200"

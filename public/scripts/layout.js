@@ -83,12 +83,20 @@ function attachMobileMenu() {
 
   const hamburgerIcon = button.querySelector('.icon-hamburger');
   const closeIcon = button.querySelector('.icon-close');
+  const label = document.getElementById('mobile-menu-button-label');
+
+  function setLabel(expanded) {
+    if (label) {
+      label.textContent = expanded ? 'Close main menu' : 'Open main menu';
+    }
+  }
 
   function closeMenu() {
     button.setAttribute('aria-expanded', 'false');
     menu.classList.add('hidden');
     hamburgerIcon?.classList.remove('hidden');
     closeIcon?.classList.add('hidden');
+    setLabel(false);
   }
 
   button.addEventListener('click', () => {
@@ -97,6 +105,7 @@ function attachMobileMenu() {
     menu.classList.toggle('hidden');
     hamburgerIcon?.classList.toggle('hidden');
     closeIcon?.classList.toggle('hidden');
+    setLabel(!expanded);
   });
 
   document.addEventListener('click', (event) => {

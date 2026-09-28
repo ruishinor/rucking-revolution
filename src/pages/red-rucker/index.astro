@@ -20,11 +20,13 @@ const featuredComic = comics[0];
         <p class="text-lg text-muted-foreground max-w-3xl mx-auto">
           Follow the adventures and lessons of Red Rucker as he navigates the challenges of rucking leadership and community building. Each episode delivers valuable insights through engaging storytelling.
         </p>
-        <div class="mt-6 flex items-center justify-center gap-4 text-sm text-muted-foreground">
-          <span>{comics.length} Episodes Available</span>
-          <span>•</span>
-          <span>New episodes regularly</span>
-        </div>
+        {SHOW_COMICS && (
+          <div class="mt-6 flex items-center justify-center gap-4 text-sm text-muted-foreground">
+            <span>{comics.length} Episodes Available</span>
+            <span>•</span>
+            <span>New episodes regularly</span>
+          </div>
+        )}
       </div>
 
       {SHOW_COMICS ? (

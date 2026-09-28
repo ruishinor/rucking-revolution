@@ -46,9 +46,10 @@ const displayTag = currentTag.split('-').map(word =>
 const pageTitle = `${displayTag} Articles - Rucking Revolution`;
 const pageDescription = `Explore our collection of ${displayTag.toLowerCase()} articles on rucking, leadership, and community resilience.`;
 ---
-<Layout 
+<Layout
   title={pageTitle}
   description={pageDescription}
+  currentPage="/learn"
   openGraph={{
     type: 'website',
     url: `${site.baseUrl}/learn/articles/tag/${currentTag}`,
@@ -68,22 +69,45 @@ const pageDescription = `Explore our collection of ${displayTag.toLowerCase()} a
         </p>
       </div>
 
-      <div class="mb-6 flex flex-wrap gap-2 justify-center">
-        <a 
-          href="/learn/articles" 
+      <div class="mb-6 flex flex-wrap gap-2 justify-center items-center">
+        <a
+          href="/learn/articles"
           class="px-4 py-2 text-sm font-medium border transition-colors card-border bg-surface text-muted-foreground border-border hover:border-primary hover:text-accent-text"
         >
           ALL
         </a>
-        {allTags.map(t => (
-          <a 
-            href={`/learn/articles/tag/${t}`} 
+        {/* Common topics up front (active tag always visible), the rest
+            behind a disclosure so mobile visitors reach articles sooner
+            (UX-011). */}
+        {[currentTag, ...allTags.filter((t) => t !== currentTag)].slice(0, 6).map(t => (
+          <a
+            href={`/learn/articles/tag/${t}`}
+            aria-current={currentTag === t ? 'page' : undefined}
             class={`px-4 py-2 text-sm font-medium border transition-colors card-border
               ${currentTag === t ? 'bg-primary text-white border-primary' : 'bg-surface text-muted-foreground border-border hover:border-primary hover:text-accent-text'}`}
           >
             {t.toUpperCase()}
           </a>
         ))}
+        {allTags.length > 6 && (
+          <details class="inline-block">
+            <summary class="cursor-pointer px-4 py-2 text-sm font-medium border transition-colors card-border bg-surface text-muted-foreground border-border hover:border-primary hover:text-accent-text list-none">
+              ALL TOPICS ({allTags.length})
+            </summary>
+            <div class="mt-2 flex flex-wrap gap-2 justify-center">
+              {[currentTag, ...allTags.filter((t) => t !== currentTag)].slice(6).map(t => (
+                <a
+                  href={`/learn/articles/tag/${t}`}
+                  aria-current={currentTag === t ? 'page' : undefined}
+                  class={`px-4 py-2 text-sm font-medium border transition-colors card-border
+                    ${currentTag === t ? 'bg-primary text-white border-primary' : 'bg-surface text-muted-foreground border-border hover:border-primary hover:text-accent-text'}`}
+                >
+                  {t.toUpperCase()}
+                </a>
+              ))}
+            </div>
+          </details>
+        )}
       </div>
 
       <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">

@@ -1,7 +1,7 @@
 ---
 import Layout from '@/components/Layout.astro';
 import ProductCard from '@/components/ProductCard.astro';
-import { products } from '@/data/products';
+import { products, buildProductOffer, isProductPurchasable } from '@/data/products';
 import { site } from '@/data/site';
 import Pill from '@/components/Pill.astro';
 
@@ -23,6 +23,14 @@ const selectedCategory = Astro.url.searchParams.get('category') || 'all';
 // Filter products by category (only show published, non-placeholder products; respect featured-book toggle)
 const liveProducts = products.filter(p => p.published !== false && p.id !== 'coming-soon' && (p.id !== 'your-first-ruck' || SHOW_FEATURED_BOOK));
 const publishedProducts = liveProducts;
+
+// Whether the products actually exposed by this route contain anything that
+// can be bought. Hidden or feature-gated source records must not enable
+// purchase/checkout/download trust claims for the visible catalogue.
+const hasPurchasableProducts = publishedProducts.some(isProductPurchasable);
+const libraryDescription = hasPurchasableProducts
+  ? 'Browse and purchase rucking guides, books, and training materials'
+  : 'Browse rucking guides, books, and training materials';
 const filteredProducts = selectedCategory === 'all'
   ? publishedProducts
   : publishedProducts.filter(p => p.category === selectedCategory);
@@ -36,34 +44,32 @@ const libraryStructuredData = {
   "@context": "https://schema.org",
   "@type": "CollectionPage",
   "name": "Digital Library - Rucking Revolution",
-  "description": "Browse and purchase rucking guides, books, and training materials",
+  "description": libraryDescription,
   "url": `${site.baseUrl}/learn/library`,
   "mainEntity": {
     "@type": "ItemList",
     "numberOfItems": totalProducts,
-    "itemListElement": publishedProducts.map((product, index) => ({
-      "@type": "ListItem",
-      "position": index + 1,
-      "item": {
-        "@type": "Product",
-        "name": product.title,
-        "url": `${site.baseUrl}/library/${product.id}`,
-        "image": product.previewImages?.[0]?.src ? `${site.baseUrl}${product.previewImages[0].src}` : undefined,
-        "offers": {
-          "@type": "Offer",
-          "price": product.priceUSD ?? product.priceEUR,
-          "priceCurrency": product.priceUSD ? "USD" : "EUR",
-          "url": product.purchaseLink
+    "itemListElement": publishedProducts.map((product, index) => {
+      const offer = buildProductOffer(product, product.priceUSD ?? product.priceEUR, product.priceUSD ? "USD" : "EUR");
+      return {
+        "@type": "ListItem",
+        "position": index + 1,
+        "item": {
+          "@type": "Product",
+          "name": product.title,
+          "url": `${site.baseUrl}/library/${product.id}`,
+          "image": product.previewImages?.[0]?.src ? `${site.baseUrl}${product.previewImages[0].src}` : undefined,
+          ...(offer ? { "offers": offer } : {})
         }
-      }
-    }))
+      };
+    })
   }
 };
 ---
 
 <Layout
   title="Digital Library & Storefront"
-  description="Browse and purchase rucking guides, books, and training materials"
+  description={libraryDescription}
   structuredData={libraryStructuredData}
   canonicalUrl={`${site.baseUrl}/learn/library`}
 >
@@ -74,7 +80,7 @@ const libraryStructuredData = {
         <h1 class="text-4xl font-heading text-foreground mb-4">DIGITAL LIBRARY</h1>
         <p class="text-lg font-serif text-muted-foreground max-w-3xl mx-auto">
           Expertly crafted guides, books, and training materials to elevate your rucking practice.
-          Download instantly and start improving today.
+          {hasPurchasableProducts && ' Download instantly and start improving today.'}
         </p>
 
         <!-- Stats -->
@@ -125,26 +131,28 @@ const libraryStructuredData = {
         )}
       </section>
 
-      <!-- Trust Badges -->
-      <div class="mt-16 pt-8 border-t border-border">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
-          <div class="p-4">
-            <div class="text-3xl mb-2" aria-hidden="true">🔒</div>
-            <h3 class="font-heading text-foreground mb-1">SECURE CHECKOUT</h3>
-            <p class="text-sm text-muted-foreground">Safe payment via Gumroad or PayPal</p>
-          </div>
-          <div class="p-4">
-            <div class="text-3xl mb-2" aria-hidden="true">📥</div>
-            <h3 class="font-heading text-foreground mb-1">INSTANT DOWNLOAD</h3>
-            <p class="text-sm text-muted-foreground">Get your files immediately after purchase</p>
-          </div>
-          <div class="p-4">
-            <div class="text-3xl mb-2" aria-hidden="true">⭐</div>
-            <h3 class="font-heading text-foreground mb-1">EXPERT CONTENT</h3>
-            <p class="text-sm text-muted-foreground">Created by experienced rucking professionals</p>
+      {hasPurchasableProducts && (
+        <!-- Trust Badges -->
+        <div class="mt-16 pt-8 border-t border-border">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+            <div class="p-4">
+              <div class="text-3xl mb-2" aria-hidden="true">🔒</div>
+              <h3 class="font-heading text-foreground mb-1">SECURE CHECKOUT</h3>
+              <p class="text-sm text-muted-foreground">Safe payment via Gumroad or PayPal</p>
+            </div>
+            <div class="p-4">
+              <div class="text-3xl mb-2" aria-hidden="true">📥</div>
+              <h3 class="font-heading text-foreground mb-1">INSTANT DOWNLOAD</h3>
+              <p class="text-sm text-muted-foreground">Get your files immediately after purchase</p>
+            </div>
+            <div class="p-4">
+              <div class="text-3xl mb-2" aria-hidden="true">⭐</div>
+              <h3 class="font-heading text-foreground mb-1">EXPERT CONTENT</h3>
+              <p class="text-sm text-muted-foreground">Created by experienced rucking professionals</p>
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </div>
   </div>
 </Layout>
