@@ -12,7 +12,10 @@ export const comics: Comic[] = [
     id: '1',
     title: 'First Mission',
     episode: 1,
-    image: '/images/comics/red-rucker-placeholder.svg',
+    // Approved public homepage preview asset (UX-017). Episodes 2+ remain on
+    // the placeholder image; their source art stays excluded from deployment
+    // via .vercelignore until individually approved.
+    image: '/images/comics/episode-01-first-mission.png',
     caption: 'Red Rucker takes on the first ruck march.',
     lesson: 'Start slow, build endurance, and always check your gear.'
   },
