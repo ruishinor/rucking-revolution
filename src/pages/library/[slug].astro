@@ -89,100 +89,86 @@ const productStructuredData = {
       </a>
     </nav>
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-      <!-- Product Images -->
-      <section aria-label="Product images" class="lg:w-1/2">
-        <div class="space-y-4">
-          {hasImages ? (
-            product.previewImages.map((image) => (
-              <figure class="border border-gray-200 rounded-lg overflow-hidden shadow-sm">
-                <img 
-                  src={image.src} 
-                  alt={image.alt} 
-                  class="w-full h-auto object-cover"
-                  loading="lazy"
-                  data-image-fallback="next"
-                />
-                <div class="hidden w-full h-64 bg-gray-100 items-center justify-center text-gray-400">
-                  <div class="text-center">
-                    <div class="text-4xl mb-2" aria-hidden="true">📚</div>
-                    <div class="text-sm">Image not available</div>
-                  </div>
-                </div>
-              </figure>
-            ))
-          ) : (
-            <div class="w-full h-64 bg-gray-100 rounded-lg flex items-center justify-center text-gray-400">
+    <!--
+      Mobile shows decision information (title, price, value, primary action)
+      immediately after a single cover image, with remaining previews and
+      supporting detail placed later (UX-006). Desktop keeps the original
+      two-column arrangement via explicit column/row placement, unchanged.
+    -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-x-8 gap-y-6">
+      <!-- Cover image -->
+      <section aria-label="Product cover image" class="order-1 lg:order-1 lg:col-start-1">
+        {hasImages ? (
+          <figure class="border border-border rounded-lg overflow-hidden shadow-sm">
+            <img
+              src={product.previewImages[0].src}
+              alt={product.previewImages[0].alt}
+              class="w-full h-auto object-cover"
+              loading="lazy"
+              data-image-fallback="next"
+            />
+            <div class="hidden w-full h-64 bg-panel items-center justify-center text-muted-300">
               <div class="text-center">
-                <div class="text-6xl mb-2" aria-hidden="true">📚</div>
-                <div class="text-lg">No preview images available</div>
+                <div class="text-4xl mb-2" aria-hidden="true">📚</div>
+                <div class="text-sm">Image not available</div>
               </div>
             </div>
-          )}
-        </div>
+          </figure>
+        ) : (
+          <div class="w-full h-64 bg-panel rounded-lg flex items-center justify-center text-muted-300">
+            <div class="text-center">
+              <div class="text-6xl mb-2" aria-hidden="true">📚</div>
+              <div class="text-lg">No preview images available</div>
+            </div>
+          </div>
+        )}
       </section>
 
-      <!-- Product Details -->
-      <section aria-label="Product details" class="lg:w-1/2 space-y-6">
-        <!-- Category Badge -->
-        <div>
-          <span class="bg-primary/10 text-primary text-xs font-medium px-3 py-1 rounded-full">
-            {categoryLabels[product.category] || product.category}
-          </span>
-        </div>
-
-        <h1 class="text-3xl md:text-4xl font-bold text-gray-900">{product.title}</h1>
-        <p class="text-lg text-gray-600">{product.description}</p>
-
-        <!-- SKU -->
-        <div class="text-sm text-gray-500">
+      <!-- Decision info: badge, title, description, SKU -->
+      <section aria-label="Product details" class="order-2 lg:order-1 lg:col-start-2 space-y-3">
+        <span class="bg-primary/10 text-primary text-xs font-medium px-3 py-1 rounded-full inline-block">
+          {categoryLabels[product.category] || product.category}
+        </span>
+        <h1 class="text-3xl md:text-4xl font-bold text-foreground">{product.title}</h1>
+        {product.subtitle && (
+          <p class="text-base font-medium text-muted-foreground">{product.subtitle}</p>
+        )}
+        <p class="text-lg text-muted-foreground">{product.description}</p>
+        {product.tags && product.tags.length > 0 && (
+          <ul class="flex flex-wrap gap-1.5" aria-label="Product tags">
+            {product.tags.map((tag) => (
+              <li class="text-xs px-2 py-0.5 rounded-full bg-panel text-muted-foreground">{tag}</li>
+            ))}
+          </ul>
+        )}
+        <div class="text-sm text-muted-foreground">
           SKU: {product.sku}
         </div>
-
-        <!-- What You Will Learn -->
-        {product.whatYouLearn && product.whatYouLearn.length > 0 && (
-          <div class="bg-gray-50 rounded-lg p-6">
-            <h2 class="text-xl font-semibold mb-4 text-gray-900">What You'll Learn</h2>
-            <ul class="space-y-2" aria-label="Learning outcomes">
-              {product.whatYouLearn.map((learn) => (
-                <li class="flex items-start">
-                  <span class="text-green-500 mr-2" aria-hidden="true">✓</span>
-                  <span class="text-gray-700">{learn}</span>
-                </li>
-              ))}
-            </ul>
+        {(product.format || product.deliveryMethod) && (
+          <div class="text-sm text-muted-foreground space-y-0.5">
+            {product.format && <div>Format: {product.format}</div>}
+            {product.deliveryMethod && <div>Delivery: {product.deliveryMethod}</div>}
           </div>
         )}
+      </section>
 
-        <!-- Download Format -->
-        {product.files && product.files.length > 0 && (
+      <!-- Purchase: price, primary action, trust row -->
+      <section aria-label="Purchase" class="order-3 lg:order-4 lg:col-start-2 pt-6 border-t border-border">
+        <div class="flex flex-col sm:flex-row justify-between items-center gap-4 mb-4">
           <div>
-            <h2 class="text-xl font-semibold mb-3 text-gray-900">What's Included</h2>
-            <div class="space-y-2" aria-label="Included files">
-              {product.files.map((file) => (
-                <div class="flex items-center justify-between bg-white border border-gray-200 rounded-lg p-3">
-                  <div class="flex items-center">
-                    <span class="text-2xl mr-3" aria-hidden="true">
-                      {file.type === 'pdf' ? '📄' : file.type === 'epub' ? '📱' : file.type === 'zip' ? '📦' : file.type === 'spreadsheet' ? '📊' : '📁'}
-                    </span>
-                    <span class="font-medium text-gray-900">{file.name}</span>
-                  </div>
-                  <span class="text-sm text-gray-500">{file.size}</span>
-                </div>
-              ))}
-            </div>
+            <span class="text-sm text-muted-foreground">Price</span>
+            <div class="text-3xl font-bold text-foreground">{displaySymbol}{displayPrice.toFixed(2)}</div>
           </div>
-        )}
-
-        <!-- Purchase Section -->
-        <div class="pt-6 border-t border-gray-200">
-          <div class="flex flex-col sm:flex-row justify-between items-center gap-4 mb-4">
-            <div>
-              <span class="text-sm text-gray-500">Price</span>
-              <div class="text-3xl font-bold text-gray-900">{displaySymbol}{displayPrice.toFixed(2)}</div>
-            </div>
-            <a 
-              href={product.purchaseLink} 
+          {product.status === 'coming-soon' ? (
+            <span
+              class="bg-panel text-muted-foreground px-8 py-4 rounded-lg font-medium text-lg w-full sm:w-auto text-center cursor-not-allowed"
+              aria-disabled="true"
+            >
+              Coming Soon
+            </span>
+          ) : (
+            <a
+              href={product.purchaseLink}
               target="_blank"
               rel="noopener noreferrer"
               class="bg-primary text-white px-8 py-4 rounded-lg hover:bg-primary-dark transition-colors duration-200 font-medium text-lg w-full sm:w-auto text-center"
@@ -190,41 +176,115 @@ const productStructuredData = {
             >
               Start Your 12-Week Ruck
             </a>
-          </div>
-          <div class="flex items-center justify-center gap-4 text-sm text-gray-500">
-            <span class="flex items-center">
-              <span class="mr-1">🔒</span> Secure checkout
-            </span>
-            <span class="flex items-center">
-              <span class="mr-1">📥</span> Instant download
-            </span>
-            <span class="flex items-center">
-              <span class="mr-1">↩️</span> 30-day guarantee
-            </span>
-          </div>
+          )}
         </div>
-         <!-- Share buttons -->
-         <div class="mt-6">
-           <ShareButtons url={`${site.baseUrl}/library/${product.id}`} title={product.title} />
-         </div>
+        <div class="flex items-center justify-center gap-4 text-sm text-muted-foreground">
+          <span class="flex items-center">
+            <span class="mr-1">🔒</span> Secure checkout
+          </span>
+          <span class="flex items-center">
+            <span class="mr-1">📥</span> Instant download
+          </span>
+          <span class="flex items-center">
+            <span class="mr-1">↩️</span> 30-day guarantee
+          </span>
+        </div>
+      </section>
+
+      <!-- What You Will Learn -->
+      {product.whatYouLearn && product.whatYouLearn.length > 0 && (
+        <section aria-label="What you'll learn" class="order-4 lg:order-2 lg:col-start-2 bg-surface rounded-lg p-6">
+          <h2 class="text-xl font-semibold mb-4 text-foreground">What You'll Learn</h2>
+          <ul class="space-y-2" aria-label="Learning outcomes">
+            {product.whatYouLearn.map((learn) => (
+              <li class="flex items-start">
+                <span class="text-green-500 mr-2" aria-hidden="true">✓</span>
+                <span class="text-muted-foreground">{learn}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <!-- Remaining preview images -->
+      {hasImages && product.previewImages.length > 1 && (
+        <section aria-label="Additional preview images" class="order-5 lg:order-2 lg:col-start-1 space-y-4">
+          {product.previewImages.slice(1).map((image) => (
+            <figure class="border border-border rounded-lg overflow-hidden shadow-sm">
+              <img
+                src={image.src}
+                alt={image.alt}
+                class="w-full h-auto object-cover"
+                loading="lazy"
+                data-image-fallback="next"
+              />
+              <div class="hidden w-full h-64 bg-panel items-center justify-center text-muted-300">
+                <div class="text-center">
+                  <div class="text-4xl mb-2" aria-hidden="true">📚</div>
+                  <div class="text-sm">Image not available</div>
+                </div>
+              </div>
+            </figure>
+          ))}
+        </section>
+      )}
+
+      <!-- Download Format -->
+      {product.files && product.files.length > 0 && (
+        <section aria-label="What's included" class="order-6 lg:order-3 lg:col-start-2">
+          <h2 class="text-xl font-semibold mb-3 text-foreground">What's Included</h2>
+          <div class="space-y-2" aria-label="Included files">
+            {product.files.map((file) => (
+              <div class="flex items-center justify-between bg-surface border border-border rounded-lg p-3">
+                <div class="flex items-center">
+                  <span class="text-2xl mr-3" aria-hidden="true">
+                    {file.type === 'pdf' ? '📄' : file.type === 'epub' ? '📱' : file.type === 'zip' ? '📦' : file.type === 'spreadsheet' ? '📊' : '📁'}
+                  </span>
+                  <span class="font-medium text-foreground">{file.name}</span>
+                </div>
+                <span class="text-sm text-muted-foreground">{file.size}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <!-- FAQ -->
+      {product.faq && product.faq.length > 0 && (
+        <section aria-label="Frequently asked questions" class="order-7 lg:order-3 lg:col-start-2">
+          <h2 class="text-xl font-semibold mb-3 text-foreground">FAQ</h2>
+          <div class="space-y-3">
+            {product.faq.map((item) => (
+              <details class="group border border-border rounded-lg bg-surface overflow-hidden">
+                <summary class="p-4 cursor-pointer font-medium text-foreground">{item.question}</summary>
+                <div class="px-4 pb-4 text-sm text-muted-foreground">{item.answer}</div>
+              </details>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <!-- Share buttons -->
+      <section aria-label="Share" class="order-8 lg:order-5 lg:col-start-2">
+        <ShareButtons url={`${site.baseUrl}/library/${product.id}`} title={product.title} />
       </section>
     </div>
 
     <!-- Related Products Section -->
     <section class="mt-16" aria-label="Related products">
-      <h2 class="text-2xl font-bold mb-6 text-gray-900">More in {categoryLabels[product.category] || 'Products'}</h2>
+      <h2 class="text-2xl font-bold mb-6 text-foreground">More in {categoryLabels[product.category] || 'Products'}</h2>
       <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {products
           .filter(p => p.published !== false && p.id !== 'coming-soon' && p.category === product.category && p.id !== product.id)
           .slice(0, 4)
           .map((relatedProduct) => (
             <a href={`/library/${relatedProduct.id}`} class="block group" aria-label={`View ${relatedProduct.title}`}>
-              <div class="border border-gray-200 rounded-lg bg-white shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden">
-                <div class="h-32 bg-gray-100 flex items-center justify-center">
+              <div class="border border-border rounded-lg bg-surface shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden">
+                <div class="h-32 bg-panel flex items-center justify-center">
                   <span class="text-4xl" aria-hidden="true">📚</span>
                 </div>
                 <div class="p-4">
-                  <h3 class="font-semibold text-gray-900 group-hover:text-primary transition-colors line-clamp-1">
+                  <h3 class="font-semibold text-foreground group-hover:text-primary transition-colors line-clamp-1">
                     {relatedProduct.title}
                   </h3>
                   <div class="text-primary font-bold mt-1">€{relatedProduct.priceEUR.toFixed(2)}</div>
