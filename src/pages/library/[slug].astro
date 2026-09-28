@@ -1,6 +1,6 @@
 ---
 import Layout from '@/components/Layout.astro';
-import { products } from '@/data/products';
+import { products, isProductPurchasable, buildProductOffer } from '@/data/products';
 import { site } from '@/data/site';
 import ShareButtons from '@/components/ShareButtons.astro';
 
@@ -43,8 +43,11 @@ const hasImages = product.previewImages && product.previewImages.length > 0;
 const displayPrice = product.priceUSD ?? product.priceEUR;
 const displayCurrency = product.priceUSD ? 'USD' : 'EUR';
 const displaySymbol = product.priceUSD ? '$' : 'EUR ';
+const purchasable = isProductPurchasable(product);
 
-// Structured data for product page
+// Structured data for product page. A public coming-soon Product must not
+// be represented as InStock or carry an active checkout URL (UX-016/status
+// coherence).
 const productStructuredData = {
   "@context": "https://schema.org",
   "@type": "Product",
@@ -56,13 +59,7 @@ const productStructuredData = {
     "@type": "Brand",
     "name": "Rucking Revolution"
   },
-  "offers": {
-    "@type": "Offer",
-    "price": displayPrice,
-    "priceCurrency": displayCurrency,
-    "availability": "https://schema.org/InStock",
-    "url": product.purchaseLink
-  },
+  "offers": buildProductOffer(product, displayPrice, displayCurrency),
   ...(product.whatYouLearn && product.whatYouLearn.length > 0 ? {
     "review": {
       "@type": "Review",
@@ -81,7 +78,7 @@ const productStructuredData = {
   <div class="max-w-6xl mx-auto px-4 py-8">
     <!-- Back Navigation -->
     <nav aria-label="Breadcrumb" class="mb-6">
-      <a href="/library" class="inline-flex items-center text-primary hover:text-primary-dark transition-colors">
+      <a href="/library" class="inline-flex items-center text-accent-text hover:underline transition-colors">
         <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
         </svg>
@@ -126,7 +123,7 @@ const productStructuredData = {
 
       <!-- Decision info: badge, title, description, SKU -->
       <section aria-label="Product details" class="order-2 lg:order-1 lg:col-start-2 space-y-3">
-        <span class="bg-primary/10 text-primary text-xs font-medium px-3 py-1 rounded-full inline-block">
+        <span class="bg-primary/10 text-accent-text text-xs font-medium px-3 py-1 rounded-full inline-block">
           {categoryLabels[product.category] || product.category}
         </span>
         <h1 class="text-3xl md:text-4xl font-bold text-foreground">{product.title}</h1>
@@ -159,7 +156,7 @@ const productStructuredData = {
             <span class="text-sm text-muted-foreground">Price</span>
             <div class="text-3xl font-bold text-foreground">{displaySymbol}{displayPrice.toFixed(2)}</div>
           </div>
-          {product.status === 'coming-soon' ? (
+          {!purchasable ? (
             <span
               class="bg-panel text-muted-foreground px-8 py-4 rounded-lg font-medium text-lg w-full sm:w-auto text-center cursor-not-allowed"
               aria-disabled="true"
@@ -178,17 +175,19 @@ const productStructuredData = {
             </a>
           )}
         </div>
-        <div class="flex items-center justify-center gap-4 text-sm text-muted-foreground">
-          <span class="flex items-center">
-            <span class="mr-1">🔒</span> Secure checkout
-          </span>
-          <span class="flex items-center">
-            <span class="mr-1">📥</span> Instant download
-          </span>
-          <span class="flex items-center">
-            <span class="mr-1">↩️</span> 30-day guarantee
-          </span>
-        </div>
+        {purchasable && (
+          <div class="flex items-center justify-center gap-4 text-sm text-muted-foreground">
+            <span class="flex items-center">
+              <span class="mr-1">🔒</span> Secure checkout
+            </span>
+            <span class="flex items-center">
+              <span class="mr-1">📥</span> Instant download
+            </span>
+            <span class="flex items-center">
+              <span class="mr-1">↩️</span> 30-day guarantee
+            </span>
+          </div>
+        )}
       </section>
 
       <!-- What You Will Learn -->
@@ -266,7 +265,7 @@ const productStructuredData = {
 
       <!-- Share buttons -->
       <section aria-label="Share" class="order-8 lg:order-5 lg:col-start-2">
-        <ShareButtons url={`${site.baseUrl}/library/${product.id}`} title={product.title} />
+        <ShareButtons url={`${site.baseUrl}/library/${product.id}`} title={product.title} wrap />
       </section>
     </div>
 
@@ -284,10 +283,14 @@ const productStructuredData = {
                   <span class="text-4xl" aria-hidden="true">📚</span>
                 </div>
                 <div class="p-4">
-                  <h3 class="font-semibold text-foreground group-hover:text-primary transition-colors line-clamp-1">
+                  <h3 class="font-semibold text-foreground group-hover:text-heading-hover transition-colors line-clamp-1">
                     {relatedProduct.title}
                   </h3>
-                  <div class="text-primary font-bold mt-1">€{relatedProduct.priceEUR.toFixed(2)}</div>
+                  {isProductPurchasable(relatedProduct) ? (
+                    <div class="text-accent-text font-bold mt-1">€{relatedProduct.priceEUR.toFixed(2)}</div>
+                  ) : (
+                    <div class="text-muted-foreground text-sm font-medium mt-1">Coming Soon</div>
+                  )}
                 </div>
               </div>
             </a>

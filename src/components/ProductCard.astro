@@ -1,5 +1,6 @@
 ---
 import type { Product } from '@/data/products';
+import { isProductPurchasable } from '@/data/products';
 
 interface Props {
   product: Product;
@@ -117,7 +118,7 @@ const formattedPrice = product.priceEUR > 0
           </span>
         </div>
 
-        {product.status === 'coming-soon' ? (
+        {!isProductPurchasable(product) ? (
           <!-- Status Pill (absolute positioned) -->
           <div class="absolute top-3 right-3">
             <span class="bg-amber-700 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-sm">
@@ -140,7 +141,7 @@ const formattedPrice = product.priceEUR > 0
         <span class="label-mono block mb-2">Rucking Revolution release</span>
 
         <!-- Title Field -->
-        <h3 class="text-lg font-heading text-secondary mb-2 group-hover:text-primary transition-colors">
+        <h3 class="text-lg font-heading text-foreground mb-2 group-hover:text-heading-hover transition-colors">
           {product.title}
         </h3>
 
@@ -164,7 +165,7 @@ const formattedPrice = product.priceEUR > 0
         <!-- Feature List: Bordered section with two-item bulleted list -->
         {product.whatYouLearn && product.whatYouLearn.length > 0 && (
           <div class="border border-border rounded p-3 mb-4">
-            <h4 class="font-heading text-xs text-secondary mb-2 tracking-wider uppercase">
+            <h4 class="font-heading text-xs text-foreground mb-2 tracking-wider uppercase">
               Inside
             </h4>
             <ul class="space-y-1.5 text-xs text-muted-foreground" aria-label="Product highlights">
@@ -184,7 +185,7 @@ const formattedPrice = product.priceEUR > 0
 
         <!-- CTA Link -->
         <div class="mt-auto pt-2 border-t border-border">
-          <span class="text-primary text-sm font-bold group-hover:underline">
+          <span class="text-accent-text text-sm font-bold group-hover:underline">
             View book details ->
           </span>
         </div>

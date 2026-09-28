@@ -4,7 +4,7 @@ import ProductCard from '@/components/ProductCard.astro';
 import QuoteDisplay from '@/components/QuoteDisplay.astro';
 import { site } from '@/data/site.ts';
 import { articles } from '@/data/articles.ts';
-import { products } from '@/data/products.ts';
+import { products, isProductPurchasable, buildProductOffer } from '@/data/products.ts';
 import { comics } from '@/data/comics.ts';
 import { quotes } from '@/data/quotes.ts';
 import { featureFlags } from '@/lib/featureFlags';
@@ -80,13 +80,7 @@ const homepageStructuredData = {
       "description": leadBook.description,
       "url": `${site.baseUrl}/library/${leadBook.id}`,
       "image": `${site.baseUrl}${leadBook.previewImages[0]?.src}`,
-      "offers": {
-        "@type": "Offer",
-        "price": leadBook.priceEUR,
-        "priceCurrency": "EUR",
-        "availability": "https://schema.org/InStock",
-        "url": leadBook.purchaseLink
-      },
+      "offers": buildProductOffer(leadBook, leadBook.priceEUR, "EUR"),
       "brand": {
         "@type": "Brand",
         "name": "Rucking Revolution"
@@ -281,9 +275,11 @@ const pillars = [
                 </div>
                 <!-- Format Stamp -->
                 <span class="absolute top-3 left-3 stamp stamp-secondary text-xs bg-white/90 backdrop-blur-sm">ebook first</span>
-                <!-- Price Pill -->
+                <!-- Price / Status Pill -->
                 <span class="absolute top-3 right-3 bg-secondary text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-sm">
-                  {leadBook.priceEUR > 0 ? `$${(leadBook.priceUSD ?? leadBook.priceEUR).toFixed(2)}` : 'Free'}
+                  {isProductPurchasable(leadBook)
+                    ? (leadBook.priceEUR > 0 ? `$${(leadBook.priceUSD ?? leadBook.priceEUR).toFixed(2)}` : 'Free')
+                    : 'Coming Soon'}
                 </span>
               </div>
               <!-- Metadata -->
