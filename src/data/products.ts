@@ -693,3 +693,41 @@ export const products: Product[] = [
     published: false
   }
 ];
+
+// Single source of truth for the two publication concerns every Product
+// consumer must apply consistently:
+//   - visibility (listing/detail rendering) is governed by `published` alone;
+//   - purchase eligibility (active checkout links, InStock/PreOrder offer
+//     semantics, purchase-trust claims, newsletter purchase CTAs) requires
+//     the item to ALSO not be `status: 'coming-soon'`.
+// A public coming-soon Product may be listed and linked to; it must never
+// look purchasable.
+export function isProductPublic(product: Product): boolean {
+  return product.published !== false;
+}
+
+export function isProductPurchasable(product: Product): boolean {
+  return isProductPublic(product) && product.status !== 'coming-soon';
+}
+
+export interface ProductOfferJsonLd {
+  '@type': 'Offer';
+  price: number;
+  priceCurrency: string;
+  availability: 'https://schema.org/InStock' | 'https://schema.org/PreOrder';
+  url?: string;
+}
+
+// Single implementation for every Product/Offer JSON-LD block on the site
+// (homepage, /library, /learn/library, /library/[slug]). A non-purchasable
+// item is marked PreOrder and never carries the real checkout URL.
+export function buildProductOffer(product: Product, price: number, priceCurrency: string): ProductOfferJsonLd {
+  const purchasable = isProductPurchasable(product);
+  return {
+    '@type': 'Offer',
+    price,
+    priceCurrency,
+    availability: purchasable ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder',
+    ...(purchasable ? { url: product.purchaseLink } : {}),
+  };
+}

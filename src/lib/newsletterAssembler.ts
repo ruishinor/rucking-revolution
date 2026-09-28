@@ -3,6 +3,7 @@ import type { AAR } from '@/data/aar';
 import type { Event } from '@/data/events';
 import type { FieldNote } from '@/data/fieldnotes';
 import type { Product } from '@/data/products';
+import { isProductPurchasable } from '@/data/products';
 import type { Workout } from '@/data/workouts';
 import { newsletterDefaults, newsletterSectionDefaults } from '@/data/newsletter';
 
@@ -105,7 +106,10 @@ export function isPublishedProduct(product: Product): boolean {
 export function buildNewsletterProductCtaTargets(products: Product[]): NewsletterProductCtaTarget[] {
   return products.map((product) => ({
     href: `/library/${product.id}`,
-    eligible: isPublishedProduct(product),
+    // A public coming-soon Product may still appear as a candidate/teaser
+    // item, but it must never be the target of a purchase-style newsletter
+    // CTA (e.g. "Shop now").
+    eligible: isPublishedProduct(product) && isProductPurchasable(product),
   }));
 }
 
