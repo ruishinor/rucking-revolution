@@ -93,3 +93,4 @@ brandbuild/
 .nerdctl*
 dev.Dockerfile*
 
+.vercel

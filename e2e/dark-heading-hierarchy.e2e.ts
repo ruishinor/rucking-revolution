@@ -387,6 +387,10 @@ for (const group of darkRouteGroups) {
 
 for (const theme of ['light', 'classic'] as const) {
   test(`UX-001R semantic foregrounds regress safely in ${theme}`, async ({ page }) => {
+    // This route sweep scans all visible text across several pages and can exceed
+    // the generic 30-second timeout when Chromium workers contend in CI.
+    test.setTimeout(60_000);
+
     for (const route of regressionRouteTargets) {
       await test.step(route, async () => {
         await page.goto(route, { waitUntil: 'networkidle' });

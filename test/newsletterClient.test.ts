@@ -26,6 +26,7 @@ describe('newsletter client renderer', () => {
       <textarea id="markdown-output"></textarea><textarea id="plain-output"></textarea><textarea id="html-output"></textarea>
     `;
 
+    // @ts-expect-error This browser script is intentionally imported only for side effects.
     await import('../public/scripts/backstage-newsletter.js');
     document.dispatchEvent(new Event('DOMContentLoaded'));
 
