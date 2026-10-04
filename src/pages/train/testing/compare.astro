@@ -1,0 +1,353 @@
+---
+import Layout from '@/components/Layout.astro';
+import Container from '@/components/Container.astro';
+import { tests } from '@/data/tests';
+import { site } from '@/data/site';
+
+const comparisonData = tests.map((test) => ({
+  slug: test.slug,
+  title: test.title,
+  country: test.country ?? '',
+  organization: test.organization ?? '',
+  domain: test.domain ?? '',
+  testType: test.testType ?? [],
+  status: test.status ?? '',
+  featuredMetric: test.featuredMetric ?? null,
+  scoringMode: test.scoringMode ?? '',
+  nativeUnits: test.nativeUnits ?? '',
+  capabilities: test.capabilities ?? [],
+  equipment: test.equipment ?? [],
+  administration: test.administration ?? null,
+  standardKinds: [...new Set((test.standardGroups ?? []).map((group) => group.kind))],
+  keyStandards: (test.standards ?? []).slice(0, 6),
+  sourceStatus: test.sourceStatus ?? '',
+}));
+
+const serializedTests = JSON.stringify(comparisonData).replaceAll('<', '\\u003c');
+---
+
+<Layout title="Compare Tests" description="Compare physical test demands, standards, capabilities and reproducibility side by side" canonicalUrl={`${site.baseUrl}/train/testing/compare`}>
+  <Container class="py-10 sm:py-12">
+    <a href="/train/testing" class="text-sm font-semibold text-accent-text hover:underline">← Explore tests</a>
+
+    <header class="mt-5 max-w-3xl">
+      <span class="section-marker">///</span>
+      <h1 class="mt-2 text-3xl font-heading text-foreground sm:text-4xl">COMPARE TESTS</h1>
+      <p class="mt-3 text-muted-foreground">Compare 2–3 tests without pretending that a pass standard, graded scale and indicative selection benchmark mean the same thing.</p>
+    </header>
+
+    <section class="card-border mt-8 p-5" aria-labelledby="compare-picker-heading">
+      <h2 id="compare-picker-heading" class="text-xl font-heading text-foreground">Choose tests</h2>
+      <div class="mt-4 grid gap-3 md:grid-cols-3">
+        {[0, 1, 2].map((slot) => (
+          <label class="text-sm font-semibold text-foreground">
+            Test {slot + 1}{slot === 2 ? ' (optional)' : ''}
+            <select class="compare-select mt-1 w-full rounded border border-border bg-background px-3 py-2 text-foreground" data-slot={slot}>
+              <option value="">Select a test</option>
+              {tests.map((test) => <option value={test.slug}>{test.title}</option>)}
+            </select>
+          </label>
+        ))}
+      </div>
+      <div class="mt-4 flex flex-wrap gap-2">
+        <button id="update-comparison" type="button" class="btn btn-primary btn-sm">Update comparison</button>
+        <button id="clear-comparison" type="button" class="btn btn-secondary btn-sm">Clear</button>
+      </div>
+      <p id="compare-message" class="mt-3 text-sm text-muted-foreground" aria-live="polite">Choose at least two different tests.</p>
+    </section>
+
+    <section id="comparison-output" class="mt-8 hidden" aria-labelledby="comparison-heading">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <span class="label-mono">SIDE BY SIDE</span>
+          <h2 id="comparison-heading" class="mt-2 text-2xl font-heading text-foreground">Comparison</h2>
+        </div>
+        <p class="text-sm text-muted-foreground">Original units and source meaning are preserved.</p>
+      </div>
+      <div class="mt-4 overflow-x-auto rounded-lg border border-border bg-surface">
+        <table class="min-w-[760px] w-full border-collapse text-left text-sm">
+          <thead id="comparison-head" class="border-b border-border bg-background"></thead>
+          <tbody id="comparison-body" class="divide-y divide-border"></tbody>
+        </table>
+      </div>
+    </section>
+  </Container>
+
+  <script is:inline id="tests-data" type="application/json" set:html={serializedTests}></script>
+</Layout>
+
+<script>
+  interface ComparisonMetric {
+    label: string;
+    value: string;
+    detail?: string;
+  }
+
+  interface ComparisonAdministration {
+    selfTestable: boolean;
+    reproducibility: string;
+  }
+
+  interface ComparisonTest {
+    slug: string;
+    title: string;
+    country: string;
+    organization: string;
+    domain: string;
+    testType: string[];
+    status: string;
+    featuredMetric: ComparisonMetric | null;
+    scoringMode: string;
+    nativeUnits: string;
+    capabilities: string[];
+    equipment: string[];
+    administration: ComparisonAdministration | null;
+    standardKinds: string[];
+    keyStandards: string[];
+    sourceStatus: string;
+  }
+
+  function requireElement<T extends Element>(selector: string): T {
+    const element = document.querySelector<T>(selector);
+    if (!element) {
+      throw new Error(`Testing comparison: required element not found: ${selector}`);
+    }
+    return element;
+  }
+
+  const source = requireElement<HTMLScriptElement>('#tests-data');
+  const allTests = JSON.parse(source.textContent || '[]') as ComparisonTest[];
+  const bySlug = new Map<string, ComparisonTest>(allTests.map((test) => [test.slug, test]));
+
+  const selects = Array.from(document.querySelectorAll<HTMLSelectElement>('.compare-select'));
+  const updateButton = requireElement<HTMLButtonElement>('#update-comparison');
+  const clearButton = requireElement<HTMLButtonElement>('#clear-comparison');
+  const message = requireElement<HTMLElement>('#compare-message');
+  const output = requireElement<HTMLElement>('#comparison-output');
+  const head = requireElement<HTMLTableSectionElement>('#comparison-head');
+  const body = requireElement<HTMLTableSectionElement>('#comparison-body');
+
+  const domainLabels: Record<string, string> = {
+    military: 'Military',
+    'law-enforcement': 'Law enforcement',
+    civilian: 'Civilian',
+    mixed: 'Mixed',
+  };
+
+  const scoringLabels: Record<string, string> = {
+    'pass-fail': 'Pass / fail',
+    scored: 'Scored',
+    graded: 'Graded',
+    indicative: 'Indicative range',
+    custom: 'Custom',
+    mixed: 'Mixed',
+  };
+
+  const reproducibilityLabels: Record<string, string> = {
+    'fully-reproducible': 'Fully reproducible',
+    'reproducible-with-equipment': 'Reproducible with equipment',
+    'partial-only': 'Partial self-test only',
+    'not-self-testable': 'Not self-testable',
+  };
+
+  const standardKindLabels: Record<string, string> = {
+    'official-pass-standard': 'Official pass standard',
+    'official-scoring-scale': 'Official scoring scale',
+    'official-prerequisite': 'Official prerequisite',
+    'indicative-benchmark': 'Indicative benchmark',
+    'practice-target': 'Practice target',
+    'legacy-standard': 'Legacy standard',
+    'custom-standard': 'Custom benchmark',
+  };
+
+  const humanise = (value: unknown): string =>
+    String(value ?? '')
+      .replaceAll('-', ' ')
+      .replace(/\b\w/g, (character) => character.toUpperCase());
+
+  const mapList = (
+    values: string[] | undefined,
+    dictionary: Record<string, string> = {},
+  ): string =>
+    (values ?? [])
+      .map((value) => dictionary[value] ?? humanise(value))
+      .join(', ') || '—';
+
+  function selectedSlugs(): string[] {
+    return selects.map((select) => select.value).filter(Boolean);
+  }
+
+  function setSelectionsFromUrl(): void {
+    const requested = (new URLSearchParams(location.search).get('tests') ?? '')
+      .split(',')
+      .map((value) => value.trim())
+      .filter(
+        (value, index, array) =>
+          Boolean(value) &&
+          bySlug.has(value) &&
+          array.indexOf(value) === index,
+      )
+      .slice(0, 3);
+
+    requested.forEach((slug, index) => {
+      const select = selects[index];
+      if (select) select.value = slug;
+    });
+  }
+
+  function createDataCell(text: string): HTMLTableCellElement {
+    const cell = document.createElement('td');
+    cell.className = 'px-4 py-3 align-top text-muted-foreground';
+    cell.textContent = text || '—';
+    return cell;
+  }
+
+  function renderRow(
+    label: string,
+    selectedTests: ComparisonTest[],
+    getter: (test: ComparisonTest) => string,
+  ): void {
+    const row = document.createElement('tr');
+    const labelCell = document.createElement('th');
+
+    labelCell.scope = 'row';
+    labelCell.className = 'w-40 px-4 py-3 align-top font-semibold text-foreground';
+    labelCell.textContent = label;
+    row.appendChild(labelCell);
+
+    selectedTests.forEach((test) => {
+      row.appendChild(createDataCell(getter(test)));
+    });
+
+    body.appendChild(row);
+  }
+
+  function renderComparison(options: { updateUrl?: boolean } = {}): void {
+    const updateUrl = options.updateUrl ?? true;
+    const slugs = selectedSlugs();
+    const unique = [...new Set(slugs)];
+
+    if (slugs.length < 2 || unique.length !== slugs.length) {
+      output.classList.add('hidden');
+      message.textContent =
+        slugs.length < 2
+          ? 'Choose at least two different tests.'
+          : 'Choose different tests in each slot.';
+      return;
+    }
+
+    const selected = slugs
+      .map((slug) => bySlug.get(slug))
+      .filter((test): test is ComparisonTest => Boolean(test));
+
+    if (selected.length !== slugs.length) {
+      output.classList.add('hidden');
+      message.textContent = 'One or more selected tests are unavailable.';
+      return;
+    }
+
+    message.textContent = `${selected.length} tests selected.`;
+
+    head.replaceChildren();
+    body.replaceChildren();
+
+    const headerRow = document.createElement('tr');
+    const blank = document.createElement('th');
+    blank.className = 'px-4 py-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground';
+    blank.textContent = 'Attribute';
+    headerRow.appendChild(blank);
+
+    selected.forEach((test) => {
+      const th = document.createElement('th');
+      th.scope = 'col';
+      th.className = 'min-w-[220px] px-4 py-4 align-top';
+
+      const link = document.createElement('a');
+      link.href = `/train/testing/${test.slug}`;
+      link.className = 'font-heading text-lg text-foreground hover:text-accent-text';
+      link.textContent = test.title;
+
+      th.appendChild(link);
+      headerRow.appendChild(th);
+    });
+
+    head.appendChild(headerRow);
+
+    renderRow('Country', selected, (test) => test.country || '—');
+    renderRow('Organization', selected, (test) => test.organization || '—');
+    renderRow('Domain', selected, (test) => domainLabels[test.domain] ?? humanise(test.domain));
+    renderRow('Context', selected, (test) => mapList(test.testType));
+    renderRow(
+      'Featured benchmark',
+      selected,
+      (test) =>
+        test.featuredMetric
+          ? `${test.featuredMetric.value}${
+              test.featuredMetric.detail ? ` — ${test.featuredMetric.detail}` : ''
+            }`
+          : '—',
+    );
+    renderRow('Standard meaning', selected, (test) =>
+      mapList(test.standardKinds, standardKindLabels),
+    );
+    renderRow(
+      'Scoring',
+      selected,
+      (test) => scoringLabels[test.scoringMode] ?? humanise(test.scoringMode),
+    );
+    renderRow(
+      'Reproducibility',
+      selected,
+      (test) =>
+        test.administration
+          ? reproducibilityLabels[test.administration.reproducibility] ??
+            humanise(test.administration.reproducibility)
+          : '—',
+    );
+    renderRow(
+      'Self-testable',
+      selected,
+      (test) =>
+        test.administration
+          ? test.administration.selfTestable
+            ? 'Yes, within the stated limits'
+            : 'No — only public components can be rehearsed'
+          : '—',
+    );
+    renderRow('Capabilities', selected, (test) => mapList(test.capabilities));
+    renderRow('Equipment', selected, (test) => mapList(test.equipment));
+    renderRow('Native units', selected, (test) => humanise(test.nativeUnits));
+    renderRow(
+      'Key standards',
+      selected,
+      (test) => test.keyStandards.join(' • ') || '—',
+    );
+    renderRow('Source note', selected, (test) => test.sourceStatus || '—');
+
+    output.classList.remove('hidden');
+
+    if (updateUrl) {
+      const params = new URLSearchParams({ tests: slugs.join(',') });
+      history.replaceState(null, '', `${location.pathname}?${params.toString()}`);
+    }
+  }
+
+  updateButton.addEventListener('click', () => renderComparison());
+
+  selects.forEach((select) => {
+    select.addEventListener('change', () => renderComparison());
+  });
+
+  clearButton.addEventListener('click', () => {
+    selects.forEach((select) => {
+      select.value = '';
+    });
+
+    output.classList.add('hidden');
+    message.textContent = 'Choose at least two different tests.';
+    history.replaceState(null, '', location.pathname);
+  });
+
+  setSelectionsFromUrl();
+  renderComparison({ updateUrl: false });
+</script>

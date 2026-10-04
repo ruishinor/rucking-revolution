@@ -1,33 +1,496 @@
 ---
 import Layout from '@/components/Layout.astro';
-import Pill from '@/components/Pill.astro';
+import Card from '@/components/Card.astro';
+import Container from '@/components/Container.astro';
 import { tests } from '@/data/tests';
 import { site } from '@/data/site';
 
 const pageTitle = 'Testing';
+
+const collectionLabels: Record<string, string> = {
+  'general-fitness': 'Overall fitness',
+  'loaded-endurance': 'Rucking / loaded endurance',
+  'tactical-occupational': 'Tactical / occupational',
+  'selection-entry': 'Selection & entry',
+  'strength-work-capacity': 'Strength & work capacity',
+  'running-aerobic': 'Running & aerobic',
+  'agility-power': 'Agility & power',
+  'water-swim': 'Water & swim',
+  'custom-practice': 'Custom practice',
+  legacy: 'Legacy',
+};
+
+const capabilityLabels: Record<string, string> = {
+  'aerobic-endurance': 'Aerobic',
+  'loaded-endurance': 'Loaded endurance',
+  'loaded-carry': 'Loaded carry',
+  speed: 'Speed',
+  agility: 'Agility',
+  coordination: 'Coordination',
+  'obstacle-movement': 'Obstacles',
+  'work-capacity': 'Work capacity',
+  'upper-body-push': 'Push',
+  'upper-body-pull': 'Pull',
+  'relative-strength': 'Relative strength',
+  'absolute-strength': 'Absolute strength',
+  'lower-body-strength': 'Lower-body strength',
+  'trunk-endurance': 'Trunk',
+  'grip-strength': 'Grip',
+  'explosive-power': 'Power',
+  swimming: 'Swimming',
+  'water-confidence': 'Water confidence',
+};
+
+const domainLabels: Record<string, string> = {
+  military: 'Military',
+  'law-enforcement': 'Law enforcement',
+  civilian: 'Civilian',
+  mixed: 'Mixed',
+};
+
+const scoringLabels: Record<string, string> = {
+  'pass-fail': 'Pass / fail',
+  scored: 'Scored',
+  graded: 'Graded',
+  indicative: 'Indicative range',
+  custom: 'Custom',
+  mixed: 'Mixed',
+};
+
+const reproducibilityLabels: Record<string, string> = {
+  'fully-reproducible': 'Fully reproducible',
+  'reproducible-with-equipment': 'Reproducible with equipment',
+  'partial-only': 'Partial self-test only',
+  'not-self-testable': 'Not self-testable',
+};
+
+const standardKindLabels: Record<string, string> = {
+  'official-pass-standard': 'Official pass standard',
+  'official-scoring-scale': 'Official scoring scale',
+  'official-prerequisite': 'Official prerequisite',
+  'indicative-benchmark': 'Indicative benchmark',
+  'practice-target': 'Practice target',
+  'legacy-standard': 'Legacy standard',
+  'custom-standard': 'Custom benchmark',
+};
+
+const primaryCollections = [
+  'general-fitness',
+  'loaded-endurance',
+  'tactical-occupational',
+  'selection-entry',
+  'strength-work-capacity',
+  'running-aerobic',
+  'agility-power',
+  'water-swim',
+] as const;
+
+const countries = [...new Set(tests.map((test) => test.country).filter(Boolean) as string[])].sort((a, b) => a.localeCompare(b));
+const domains = [...new Set(tests.map((test) => test.domain).filter(Boolean) as string[])].sort();
+const scoringModes = [...new Set(tests.map((test) => test.scoringMode).filter(Boolean) as string[])].sort();
+const reproducibilityValues = [...new Set(tests.map((test) => test.administration?.reproducibility).filter(Boolean) as string[])].sort();
 ---
 
-<Layout title={pageTitle} description="Performance and milestone testing for ruckers" canonicalUrl={`${site.baseUrl}/train/testing`}>
-  <div class="max-w-4xl mx-auto px-4 py-12">
-    <div class="mb-8">
+<Layout title={pageTitle} description="Explore and compare reproducible physical tests and published military, police and civilian fitness standards" canonicalUrl={`${site.baseUrl}/train/testing`}>
+  <Container class="py-10 sm:py-12">
+    <header class="max-w-3xl">
       <span class="section-marker">///</span>
-      <h1 class="text-3xl font-heading text-foreground">TESTING</h1>
-      <p class="text-muted-foreground mt-3">Practice tests and milestone checks to measure progress and readiness for events or heavier loads.</p>
-    </div>
+      <h1 class="mt-2 text-3xl font-heading text-foreground sm:text-4xl">TESTING</h1>
+      <p class="mt-3 text-muted-foreground">
+        Explore official standards, selection prerequisites and repeatable benchmarks by what they test—not just by organization or country.
+      </p>
+      <nav class="mt-6 flex flex-wrap gap-2" aria-label="Testing views">
+        <a class="btn btn-primary btn-sm" aria-current="page" href="/train/testing">Explore</a>
+        <a class="btn btn-secondary btn-sm" href="/train/testing/compare">Compare</a>
+      </nav>
+    </header>
 
-    <div class="mb-6">
-      <h2 class="text-xl font-semibold mb-4">Available Tests</h2>
-      <div class="flex flex-wrap gap-3" role="list">
-        {tests.map((t) => (
-          <div role="listitem">
-            <Pill href={`/train/testing/${t.slug}`} label={t.title} ariaLabel={`Open test overview: ${t.title}`} />
-          </div>
+    <section class="mt-10" aria-labelledby="testing-intent-heading">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <span class="label-mono">START WITH THE JOB</span>
+          <h2 id="testing-intent-heading" class="mt-2 text-2xl font-heading text-foreground">What do you want to test?</h2>
+        </div>
+        <button id="clear-filters" type="button" class="text-sm font-semibold text-accent-text underline-offset-4 hover:underline">Clear filters</button>
+      </div>
+
+      <div class="mt-4 flex flex-wrap gap-2" aria-label="Test categories">
+        <button type="button" class="testing-filter-chip border-primary bg-primary text-white" data-collection="all" aria-pressed="true">All tests</button>
+        {primaryCollections.map((collection) => (
+          <button type="button" class="testing-filter-chip border-border bg-surface text-foreground hover:border-primary" data-collection={collection} aria-pressed="false">
+            {collectionLabels[collection]}
+          </button>
         ))}
       </div>
+    </section>
+
+    <section class="mt-8" aria-labelledby="testing-search-heading">
+      <h2 id="testing-search-heading" class="sr-only">Search and filter tests</h2>
+      <label for="test-search" class="block text-sm font-semibold text-foreground">Search tests, organizations or events</label>
+      <input
+        id="test-search"
+        type="search"
+        inputmode="search"
+        autocomplete="off"
+        placeholder="Try RASP, Norway, pull-ups, swimming, 3000m…"
+        class="mt-2 w-full rounded-lg border border-border bg-surface px-4 py-3 text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+      />
+
+      <details class="card-border mt-4 px-4 py-3">
+        <summary class="cursor-pointer font-semibold text-foreground">More filters</summary>
+        <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          <label class="text-sm font-medium text-foreground">
+            Country
+            <select id="filter-country" class="mt-1 w-full rounded border border-border bg-background px-3 py-2 text-foreground">
+              <option value="">All countries</option>
+              {countries.map((country) => <option value={country}>{country}</option>)}
+            </select>
+          </label>
+          <label class="text-sm font-medium text-foreground">
+            Domain
+            <select id="filter-domain" class="mt-1 w-full rounded border border-border bg-background px-3 py-2 text-foreground">
+              <option value="">All domains</option>
+              {domains.map((domain) => <option value={domain}>{domainLabels[domain] ?? domain}</option>)}
+            </select>
+          </label>
+          <label class="text-sm font-medium text-foreground">
+            Scoring
+            <select id="filter-scoring" class="mt-1 w-full rounded border border-border bg-background px-3 py-2 text-foreground">
+              <option value="">Any scoring</option>
+              {scoringModes.map((mode) => <option value={mode}>{scoringLabels[mode] ?? mode}</option>)}
+            </select>
+          </label>
+          <label class="text-sm font-medium text-foreground">
+            Reproducibility
+            <select id="filter-reproducibility" class="mt-1 w-full rounded border border-border bg-background px-3 py-2 text-foreground">
+              <option value="">Any</option>
+              {reproducibilityValues.map((value) => <option value={value}>{reproducibilityLabels[value] ?? value}</option>)}
+            </select>
+          </label>
+          <label class="text-sm font-medium text-foreground">
+            Status
+            <select id="filter-status" class="mt-1 w-full rounded border border-border bg-background px-3 py-2 text-foreground">
+              <option value="">All statuses</option>
+              <option value="current">Current</option>
+              <option value="custom">Custom</option>
+              <option value="legacy">Legacy</option>
+            </select>
+          </label>
+        </div>
+      </details>
+    </section>
+
+    <div class="mt-8 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
+      <p id="result-count" class="text-sm font-semibold text-foreground" aria-live="polite">{tests.length} tests</p>
+      <p class="text-sm text-muted-foreground">Select 2–3 tests to compare side by side.</p>
     </div>
 
-    <div class="mt-10">
-      <p class="text-sm text-muted-foreground">Click a test to open its overview and suggested practice sessions.</p>
+    <section id="test-grid" class="mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-3" aria-label="Available tests">
+      {tests.map((test) => {
+        const primaryStandardKind = test.standardGroups?.[0]?.kind;
+        const visibleCapabilities = test.capabilities?.slice(0, 4) ?? [];
+        const extraCapabilities = Math.max(0, (test.capabilities?.length ?? 0) - visibleCapabilities.length);
+        const searchText = [
+          test.title,
+          test.short,
+          test.country,
+          test.organization,
+          ...(test.searchTerms ?? []),
+          ...(test.capabilities ?? []),
+          ...(test.events?.map((event) => `${event.name} ${event.category ?? ''}`) ?? []),
+        ].filter(Boolean).join(' ').toLocaleLowerCase();
+
+        return (
+          <article
+            class="test-card"
+            data-test-card
+            data-slug={test.slug}
+            data-search={searchText}
+            data-collections={(test.collections ?? []).join('|')}
+            data-country={test.country ?? ''}
+            data-domain={test.domain ?? ''}
+            data-scoring={test.scoringMode ?? ''}
+            data-reproducibility={test.administration?.reproducibility ?? ''}
+            data-status={test.status ?? ''}
+          >
+            <Card class="relative">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="flex flex-wrap gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    {test.country && <span>{test.country}</span>}
+                    {test.domain && <><span aria-hidden="true">·</span><span>{domainLabels[test.domain] ?? test.domain}</span></>}
+                  </div>
+                  <h2 class="whitespace-pre-line mt-2 text-xl font-heading leading-tight text-foreground">
+                    <a class="hover:text-accent-text" href={`/train/testing/${test.slug}`}>{test.title}</a>
+                  </h2>
+                </div>
+                <label class="flex shrink-0 items-center gap-2 text-xs font-semibold text-muted-foreground">
+                  <input class="compare-checkbox h-4 w-4 accent-primary" type="checkbox" value={test.slug} aria-label={`Select ${test.title} for comparison`} />
+                  Compare
+                </label>
+              </div>
+
+              <p class="mt-3 text-sm leading-relaxed text-muted-foreground">{test.short}</p>
+
+              {test.featuredMetric && (
+                <div class="mt-5 rounded-lg border border-border bg-background px-4 py-3">
+                  <p class="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{test.featuredMetric.label}</p>
+                  <p class="mt-1 text-lg font-heading text-foreground">{test.featuredMetric.value}</p>
+                  {test.featuredMetric.detail && <p class="mt-1 text-xs text-muted-foreground">{test.featuredMetric.detail}</p>}
+                </div>
+              )}
+
+              <div class="mt-4 flex flex-wrap gap-2">
+                {visibleCapabilities.map((capability) => (
+                  <span class="rounded-full border border-border bg-background px-2.5 py-1 text-xs font-medium text-muted-foreground">
+                    {capabilityLabels[capability] ?? capability}
+                  </span>
+                ))}
+                {extraCapabilities > 0 && (
+                  <span class="rounded-full border border-border bg-background px-2.5 py-1 text-xs font-medium text-muted-foreground">+{extraCapabilities}</span>
+                )}
+              </div>
+
+              <div class="mt-5 space-y-1 border-t border-border pt-4 text-xs text-muted-foreground">
+                {primaryStandardKind && <p><strong class="text-foreground">Standard:</strong> {standardKindLabels[primaryStandardKind] ?? primaryStandardKind}</p>}
+                {test.administration?.reproducibility && <p><strong class="text-foreground">Reproduce:</strong> {reproducibilityLabels[test.administration.reproducibility] ?? test.administration.reproducibility}</p>}
+              </div>
+
+              <div slot="footer" class="flex items-center justify-between gap-3">
+                <a class="font-semibold text-accent-text hover:underline" href={`/train/testing/${test.slug}`}>View test</a>
+                <span class="text-xs text-muted-foreground">{test.events?.length ?? test.components?.length ?? 0} events</span>
+              </div>
+            </Card>
+          </article>
+        );
+      })}
+    </section>
+
+    <div id="empty-state" class="card-border mt-8 hidden p-6 text-center">
+      <h2 class="font-heading text-xl text-foreground">No tests match those filters</h2>
+      <p class="mt-2 text-sm text-muted-foreground">Try clearing a category, country or search term.</p>
     </div>
+  </Container>
+
+  <div id="compare-bar" class="fixed inset-x-0 bottom-0 z-40 hidden border-t border-border bg-surface shadow-[0_-10px_30px_rgba(0,0,0,0.12)]">
+    <Container class="flex flex-wrap items-center justify-between gap-3 py-3">
+      <div>
+        <p class="font-semibold text-foreground"><span id="compare-count">0</span> selected</p>
+        <p class="text-xs text-muted-foreground">Choose 2–3 tests.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="clear-comparison" type="button" class="btn btn-secondary btn-sm">Clear</button>
+        <a id="compare-link" class="btn btn-primary btn-sm pointer-events-none opacity-50" aria-disabled="true" tabindex="-1">Compare selected</a>
+      </div>
+    </Container>
   </div>
 </Layout>
+
+<style>
+  .testing-filter-chip {
+    min-height: 44px;
+    cursor: pointer;
+    border-width: 1px;
+    border-radius: var(--rr-radius-pill);
+    padding: 0.5rem 0.85rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease,
+      color 150ms ease;
+  }
+
+  .test-card[hidden] {
+    display: none;
+  }
+</style>
+
+<script>
+  function requireElement<T extends Element>(selector: string): T {
+    const element = document.querySelector<T>(selector);
+    if (!element) {
+      throw new Error(`Testing UI: required element not found: ${selector}`);
+    }
+    return element;
+  }
+
+  const searchInput = requireElement<HTMLInputElement>('#test-search');
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-test-card]'));
+  const collectionButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-collection]'));
+  const countrySelect = requireElement<HTMLSelectElement>('#filter-country');
+  const domainSelect = requireElement<HTMLSelectElement>('#filter-domain');
+  const scoringSelect = requireElement<HTMLSelectElement>('#filter-scoring');
+  const reproducibilitySelect = requireElement<HTMLSelectElement>('#filter-reproducibility');
+  const statusSelect = requireElement<HTMLSelectElement>('#filter-status');
+  const resultCount = requireElement<HTMLElement>('#result-count');
+  const emptyState = requireElement<HTMLElement>('#empty-state');
+  const clearFilters = requireElement<HTMLButtonElement>('#clear-filters');
+  const compareBar = requireElement<HTMLElement>('#compare-bar');
+  const compareCount = requireElement<HTMLElement>('#compare-count');
+  const compareLink = requireElement<HTMLAnchorElement>('#compare-link');
+  const clearComparison = requireElement<HTMLButtonElement>('#clear-comparison');
+  const compareCheckboxes = Array.from(document.querySelectorAll<HTMLInputElement>('.compare-checkbox'));
+
+  let activeCollection = 'all';
+
+  const normalise = (value: unknown): string => String(value ?? '').trim().toLowerCase();
+
+  function setActiveCollection(value: string): void {
+    activeCollection = value || 'all';
+
+    collectionButtons.forEach((button) => {
+      const active = button.dataset.collection === activeCollection;
+      button.setAttribute('aria-pressed', String(active));
+      button.classList.toggle('bg-primary', active);
+      button.classList.toggle('text-white', active);
+      button.classList.toggle('border-primary', active);
+      button.classList.toggle('bg-surface', !active);
+      button.classList.toggle('text-foreground', !active);
+      button.classList.toggle('border-border', !active);
+    });
+  }
+
+  function updateFilterUrl(): void {
+    const params = new URLSearchParams();
+    const query = searchInput.value.trim();
+
+    if (query) params.set('q', query);
+    if (activeCollection !== 'all') params.set('collection', activeCollection);
+    if (countrySelect.value) params.set('country', countrySelect.value);
+    if (domainSelect.value) params.set('domain', domainSelect.value);
+    if (scoringSelect.value) params.set('scoring', scoringSelect.value);
+    if (reproducibilitySelect.value) params.set('reproducibility', reproducibilitySelect.value);
+    if (statusSelect.value) params.set('status', statusSelect.value);
+
+    const next = params.toString() ? `${location.pathname}?${params.toString()}` : location.pathname;
+    history.replaceState(null, '', next);
+  }
+
+  function applyFilters(): void {
+    const query = normalise(searchInput.value);
+    let visible = 0;
+
+    cards.forEach((card) => {
+      const search = card.dataset.search ?? '';
+      const collections = (card.dataset.collections ?? '').split('|').filter(Boolean);
+
+      const matchesSearch = !query || search.includes(query);
+      const matchesCollection = activeCollection === 'all' || collections.includes(activeCollection);
+      const matchesCountry = !countrySelect.value || card.dataset.country === countrySelect.value;
+      const matchesDomain = !domainSelect.value || card.dataset.domain === domainSelect.value;
+      const matchesScoring = !scoringSelect.value || card.dataset.scoring === scoringSelect.value;
+      const matchesRepro = !reproducibilitySelect.value || card.dataset.reproducibility === reproducibilitySelect.value;
+      const matchesStatus = !statusSelect.value || card.dataset.status === statusSelect.value;
+      const show =
+        matchesSearch &&
+        matchesCollection &&
+        matchesCountry &&
+        matchesDomain &&
+        matchesScoring &&
+        matchesRepro &&
+        matchesStatus;
+
+      card.hidden = !show;
+      if (show) visible += 1;
+    });
+
+    resultCount.textContent = `${visible} ${visible === 1 ? 'test' : 'tests'}`;
+    emptyState.classList.toggle('hidden', visible !== 0);
+    updateFilterUrl();
+  }
+
+  function loadFiltersFromUrl(): void {
+    const params = new URLSearchParams(location.search);
+    searchInput.value = params.get('q') ?? '';
+
+    const requestedCollection = params.get('collection');
+    if (
+      requestedCollection &&
+      collectionButtons.some((button) => button.dataset.collection === requestedCollection)
+    ) {
+      setActiveCollection(requestedCollection);
+    }
+
+    countrySelect.value = params.get('country') ?? '';
+    domainSelect.value = params.get('domain') ?? '';
+    scoringSelect.value = params.get('scoring') ?? '';
+    reproducibilitySelect.value = params.get('reproducibility') ?? '';
+    statusSelect.value = params.get('status') ?? '';
+  }
+
+  collectionButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      setActiveCollection(button.dataset.collection ?? 'all');
+      applyFilters();
+    });
+  });
+
+  const filterControls: Array<HTMLInputElement | HTMLSelectElement> = [
+    searchInput,
+    countrySelect,
+    domainSelect,
+    scoringSelect,
+    reproducibilitySelect,
+    statusSelect,
+  ];
+
+  filterControls.forEach((control) => {
+    control.addEventListener(control === searchInput ? 'input' : 'change', applyFilters);
+  });
+
+  clearFilters.addEventListener('click', () => {
+    searchInput.value = '';
+    countrySelect.value = '';
+    domainSelect.value = '';
+    scoringSelect.value = '';
+    reproducibilitySelect.value = '';
+    statusSelect.value = '';
+    setActiveCollection('all');
+    applyFilters();
+    searchInput.focus();
+  });
+
+  function updateComparison(): void {
+    const selected = compareCheckboxes
+      .filter((checkbox) => checkbox.checked)
+      .map((checkbox) => checkbox.value);
+
+    const atLimit = selected.length >= 3;
+    compareCheckboxes.forEach((checkbox) => {
+      checkbox.disabled = atLimit && !checkbox.checked;
+    });
+
+    compareCount.textContent = String(selected.length);
+    compareBar.classList.toggle('hidden', selected.length === 0);
+
+    if (selected.length >= 2) {
+      const params = new URLSearchParams({ tests: selected.join(',') });
+      compareLink.href = `/train/testing/compare?${params.toString()}`;
+      compareLink.classList.remove('pointer-events-none', 'opacity-50');
+      compareLink.removeAttribute('aria-disabled');
+      compareLink.removeAttribute('tabindex');
+    } else {
+      compareLink.removeAttribute('href');
+      compareLink.classList.add('pointer-events-none', 'opacity-50');
+      compareLink.setAttribute('aria-disabled', 'true');
+      compareLink.setAttribute('tabindex', '-1');
+    }
+  }
+
+  compareCheckboxes.forEach((checkbox) => {
+    checkbox.addEventListener('change', updateComparison);
+  });
+
+  clearComparison.addEventListener('click', () => {
+    compareCheckboxes.forEach((checkbox) => {
+      checkbox.checked = false;
+      checkbox.disabled = false;
+    });
+    updateComparison();
+  });
+
+  loadFiltersFromUrl();
+  applyFilters();
+  updateComparison();
+</script>

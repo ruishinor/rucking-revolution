@@ -16,7 +16,7 @@ const whatsappUrl = `https://api.whatsapp.com/send?text=${encodedTitle}%20${enco
 const mailtoUrl = `mailto:?subject=${encodedTitle}&body=${encodedUrl}`;
 ---
 
-<div class="flex items-center gap-3 rr-share-buttons" data-url={url} data-title={title} data-text={text}>
+<div class="rr-share-buttons flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2" data-url={url} data-title={title} data-text={text}>
   <a href={facebookUrl} target="_blank" rel="noopener noreferrer" aria-label="Share on Facebook" class="text-sm text-muted-foreground hover:text-accent-text">Facebook</a>
   <a href={tweetUrl} target="_blank" rel="noopener noreferrer" aria-label="Share on X (Twitter)" class="text-sm text-muted-foreground hover:text-accent-text">X</a>
   <a href={linkedinUrl} target="_blank" rel="noopener noreferrer" aria-label="Share on LinkedIn" class="text-sm text-muted-foreground hover:text-accent-text">LinkedIn</a>
