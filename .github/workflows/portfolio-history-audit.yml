@@ -1,0 +1,58 @@
+name: Bounded compatible dependency resolution
+on:
+  push:
+    branches: [security/portfolio-history-20261201]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  resolve:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{"ref":"32136a3d7a640af0c87d458f414aa130236b592c","label":"compatible-main"},{"ref":"2e6199c387369c25600bcc0117dd362a8b96c1be","label":"astro7-candidate"}]
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          ref: ${{ matrix.ref }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '22'
+      - name: Resolve safe compatible versions and emit metadata only
+        env:
+          SCAN_LABEL: ${{ matrix.label }}
+          SOURCE_REF: ${{ matrix.ref }}
+        run: |
+          set -euo pipefail
+          for dir in '.'; do
+            (
+              cd "$dir"
+              export SCAN_DIR="$dir"
+              cp package-lock.json "$RUNNER_TEMP/before-lock.json"
+              cp package.json "$RUNNER_TEMP/before-manifest.json"
+              code=0
+              npm audit fix --package-lock-only --ignore-scripts --no-fund >"$RUNNER_TEMP/fix.log" 2>&1 || code=$?
+              npm ci --ignore-scripts --no-audit --no-fund >"$RUNNER_TEMP/install.log" 2>&1
+              npm audit --json >"$RUNNER_TEMP/audit.json" || true
+              export FIX_EXIT="$code"
+              node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
+          const before=read(process.env.RUNNER_TEMP+'/before-lock.json'),after=read('package-lock.json');
+          const oldManifest=read(process.env.RUNNER_TEMP+'/before-manifest.json'),manifest=read('package.json');
+          if(JSON.stringify(oldManifest)!==JSON.stringify(manifest))throw Error('Unexpected manifest changes');
+          const a=read(process.env.RUNNER_TEMP+'/audit.json');
+          if(!a.metadata?.vulnerabilities)throw Error('Audit unavailable');
+          const dir=process.env.SCAN_DIR,label=process.env.SCAN_LABEL;
+          for(const [key,value] of Object.entries(after.packages)){
+            if(value.resolved){const u=new URL(value.resolved);if(u.protocol!=='https:'||u.hostname!=='registry.npmjs.org'||u.username||u.password||u.search||u.hash)throw Error('Nonpublic registry metadata');}
+            if(JSON.stringify(value)!==JSON.stringify(before.packages[key]))console.log('REPAIR_ENTRY '+JSON.stringify({dir,label,key,value}));
+          }
+          for(const key of Object.keys(before.packages))if(!Object.hasOwn(after.packages,key))console.log('REPAIR_DELETE '+JSON.stringify({dir,label,key}));
+          console.log('REPAIR_RESULT '+JSON.stringify({dir,label,revision:process.env.SOURCE_REF,fixExit:process.env.FIX_EXIT,counts:a.metadata.vulnerabilities,remaining:Object.entries(a.vulnerabilities||{}).map(([name,v])=>({name,severity:v.severity,fix:v.fixAvailable}))}));
+          NODE
+            )
+          done
