@@ -15,10 +15,12 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
-          node-version: '22'
+          node-version: '24'
       - name: Resolve compatible dependency updates and explicit Sharp security version
         run: |
           set -euo pipefail
+          npm install --global npm@11.21.3 --ignore-scripts --no-audit --no-fund
+          npm --version
           cp package-lock.json "$RUNNER_TEMP/before-lock.json"
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
