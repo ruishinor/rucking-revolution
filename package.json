@@ -29,12 +29,12 @@
   "type": "commonjs",
   "dependencies": {
     "@astrojs/sitemap": "^3.7.1",
-    "@astrojs/vercel": "^10.0.2",
+    "@astrojs/vercel": "^11.0.22",
     "@tailwindcss/postcss": "^4.2.1",
     "@tailwindcss/vite": "^4.2.1",
     "@upstash/redis": "^1.37.0",
     "@vercel/kv": "^3.0.0",
-    "astro": "^6.3.5",
+    "astro": "^7.4.13",
     "marked": "^17.0.4",
     "sanitize-html": "^2.17.4",
     "sharp": "^0.34.5"
